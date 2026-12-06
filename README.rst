@@ -44,9 +44,7 @@ Version 2.x supports:
 ========= ====================
 Plone     Python
 ========= ====================
-6.0       3.11, 3.12
-6.1       3.11, 3.12, 3.13
-6.2       3.11, 3.12, 3.13, 3.14
+6.2       3.10, 3.11, 3.12, 3.13, 3.14
 ========= ====================
 
 Both Classic UI and Volto (through plone.restapi) are supported.
@@ -71,8 +69,8 @@ Mostly Harmless
 .. image:: http://img.shields.io/pypi/v/collective.fingerpointing.svg
    :target: https://pypi.python.org/pypi/collective.fingerpointing
 
-.. image:: https://github.com/collective/collective.fingerpointing/actions/workflows/main.yml/badge.svg
-    :target: https://github.com/collective/collective.fingerpointing/actions/workflows/main.yml
+.. image:: https://github.com/collective/collective.fingerpointing/actions/workflows/meta.yml/badge.svg?branch=master
+    :target: https://github.com/collective/collective.fingerpointing/actions/workflows/meta.yml
 
 Got an idea? Found a bug? Let us know by `opening a support ticket`_.
 
@@ -115,7 +113,7 @@ Go to the 'Site Setup' page in a Plone site and click on the 'Add-ons' link.
 
 Check the box next to Finger Pointing and click the 'Activate' button.
 
-When you upgrade from 1.x, run the upgrade step of Finger Pointing in the 'Add-ons' control panel:
+When you upgrade from 2.0 or older, run the upgrade step of Finger Pointing in the 'Add-ons' control panel:
 it adds the setting for the new role audit.
 
 Configuration
@@ -169,7 +167,7 @@ audit-log-handler
         Standard output, for container log collectors.
         Audit events are then *not* logged to the Zope event log as well, as that usually goes to standard output too.
 audit-log-format
-    ``text`` (the default): ``user=admin ip=10.0.0.1 action=login``, as in Finger Pointing 1.x.
+    ``text`` (the default): ``user=admin ip=10.0.0.1 action=login``, as in older versions.
     ``json``: one JSON object per line, see `Log formats`_.
 audit-log
     The filename of the audit log. Add file name to create Finger Pointing audit file.
@@ -192,7 +190,7 @@ If Finger Pointing cannot connect to the syslog server at startup, it logs an er
 Log formats
 -----------
 
-The ``text`` format is the format of Finger Pointing 1.x:
+The ``text`` format is the format of older versions:
 
 .. code-block:: console
 

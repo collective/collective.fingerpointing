@@ -11,7 +11,10 @@
   ``LocalrolesModifiedEvent`` afterwards, but that does not tell what has
   changed.
 """
-from collective.fingerpointing.events import LocalRolesInheritanceModifiedEvent  # noqa: E501
+
+from collective.fingerpointing.events import (  # noqa: E501
+    LocalRolesInheritanceModifiedEvent,
+)
 from collective.fingerpointing.events import LocalRolesModifiedEvent
 from collective.fingerpointing.events import PrincipalRolesModifiedEvent
 from contextlib import contextmanager
@@ -22,21 +25,24 @@ from zope.event import notify
 
 import logging
 
-
 try:
-    from Products.PluggableAuthService.interfaces.events import IRoleAssignedToPrincipalEvent  # noqa: E501
-    from Products.PluggableAuthService.interfaces.events import IRoleRemovedFromPrincipalEvent  # noqa: E501
+    from Products.PluggableAuthService.interfaces.events import (  # noqa: E501
+        IRoleAssignedToPrincipalEvent,
+    )
+    from Products.PluggableAuthService.interfaces.events import (  # noqa: E501
+        IRoleRemovedFromPrincipalEvent,
+    )
 except ImportError:  # Products.PluggableAuthService < 4.3
     IRoleAssignedToPrincipalEvent = IRoleRemovedFromPrincipalEvent = None
 
 
-logger = logging.getLogger('fingerpointing common')
+logger = logging.getLogger("fingerpointing common")
 
-PATCHED = '_fingerpointing_patched'
+PATCHED = "_fingerpointing_patched"
 
 
 # every principal has these; plone.api stores them anyway
-VIRTUAL_ROLES = frozenset(['Anonymous', 'Authenticated'])
+VIRTUAL_ROLES = frozenset(["Anonymous", "Authenticated"])
 
 
 def global_roles(plugin, principal_id):
@@ -69,16 +75,15 @@ def local_roles_change(context):
         old_roles = old.get(principal_id, ())
         new_roles = new.get(principal_id, ())
         if old_roles != new_roles:
-            notify(LocalRolesModifiedEvent(
-                context, principal_id, old_roles, new_roles))
+            notify(LocalRolesModifiedEvent(context, principal_id, old_roles, new_roles))
 
 
 def site_role_manager():
     try:
-        acl_users = api.portal.get_tool('acl_users')
+        acl_users = api.portal.get_tool("acl_users")
     except CannotGetPortalError:
         return None
-    return getattr(acl_users, 'portal_role_manager', None)
+    return getattr(acl_users, "portal_role_manager", None)
 
 
 def pas_role_event_handler(event):
@@ -126,9 +131,10 @@ def patch_role_manager():
     if IRoleAssignedToPrincipalEvent is None:
         # BBB: Products.PluggableAuthService < 4.3 fires no role events
         logger.warning(
-            'Products.PluggableAuthService < 4.3 fires no role events, so '
-            'the role manager is patched instead. Pin '
-            'Products.PluggableAuthService to 4.3 or newer.')
+            "Products.PluggableAuthService < 4.3 fires no role events, so "
+            "the role manager is patched instead. Pin "
+            "Products.PluggableAuthService to 4.3 or newer."
+        )
         original_assign_role = GroupAwareRoleManager.assignRoleToPrincipal
         original_remove_role = GroupAwareRoleManager.removeRoleFromPrincipal
 
@@ -136,7 +142,8 @@ def patch_role_manager():
         def assignRoleToPrincipal(self, role_id, principal_id, REQUEST=None):
             with global_roles_change(self, principal_id):
                 return original_assign_role(
-                    self, role_id, principal_id, REQUEST=REQUEST)
+                    self, role_id, principal_id, REQUEST=REQUEST
+                )
 
         @wraps(original_remove_role)
         def removeRoleFromPrincipal(self, role_id, principal_id):
@@ -161,18 +168,15 @@ def patch_sharing_view():
     @wraps(original_update_role_settings)
     def update_role_settings(self, new_settings, reindex=True):
         with local_roles_change(self.context):
-            return original_update_role_settings(
-                self, new_settings, reindex=reindex)
+            return original_update_role_settings(self, new_settings, reindex=reindex)
 
     # blocking inheritance can also set local roles, to keep access
     @wraps(original_update_inherit)
     def update_inherit(self, status=True, reindex=True):
         with local_roles_change(self.context):
-            changed = original_update_inherit(
-                self, status=status, reindex=reindex)
+            changed = original_update_inherit(self, status=status, reindex=reindex)
         if changed:
-            notify(LocalRolesInheritanceModifiedEvent(
-                self.context, bool(status)))
+            notify(LocalRolesInheritanceModifiedEvent(self.context, bool(status)))
         return changed
 
     SharingView.update_role_settings = update_role_settings
@@ -183,4 +187,4 @@ def patch_sharing_view():
 def apply():
     patch_role_manager()
     patch_sharing_view()
-    logger.debug('Patched role manager and sharing view to audit role changes')
+    logger.debug("Patched role manager and sharing view to audit role changes")

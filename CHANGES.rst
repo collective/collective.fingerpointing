@@ -1,18 +1,10 @@
 Changelog
 =========
 
-2.0.0a1 (unreleased)
---------------------
+2.1.0 (unreleased)
+------------------
 
 Breaking changes:
-
-- Support Plone 6.0, 6.1 and 6.2 on Python 3.11 – 3.14 only.
-  Use 1.8.x for Plone 4.3 – 6.0 on Python 2.7 or 3.6 – 3.9.
-  Removed Archetypes support and the Plone 4.3 ``Extensions/Install.py``.
-  [jladage]
-
-- Use a native (PEP 420) namespace package: ``pkg_resources`` is gone from setuptools 81, which Plone 6.1 and 6.2 use.
-  [jladage]
 
 - Newlines in logged values are escaped in the text format, so user input like a login name cannot forge audit log lines.
   This changes how multi-line registry values are logged.
@@ -20,7 +12,7 @@ Breaking changes:
 
 New features:
 
-- Position Finger Pointing as NIS2 audit logging for Plone, to be combined with log monitoring tools like SigNoz.
+- Position Finger Pointing as NIS2 audit logging for Plone, to be combined with log monitoring tools like Grafana Loki.
   [jladage]
 
 - Add ``audit-log-handler`` setting to write audit events to a file (the default), to syslog over UDP or TCP, or to standard output for container log collectors.
@@ -37,6 +29,7 @@ New features:
 
 - Log group creation, group membership changes, password changes and changes to user properties.
   Only the names of changed properties are logged, never passwords or property values.
+  Fixes `#40 <https://github.com/collective/collective.fingerpointing/issues/40>`_.
   [jladage]
 
 - Add "Audit Role Assignments" setting (upgrade step to profile version 6), to log changes to global roles of users and groups, to local roles through the sharing view and the ``@sharing`` REST API endpoint, and to local role inheritance.
@@ -51,9 +44,6 @@ New features:
 
 Bug fixes:
 
-- Fix tests on Plone 6.1+: the profile of plone.app.iterate is now called ``default``, and plone.app.discussion is no longer part of Plone.
-  [jladage]
-
 - Write the audit log file as UTF-8, whatever the locale.
   [jladage]
 
@@ -63,10 +53,29 @@ Bug fixes:
 - Do not fail when an event is fired outside a request or a Plone site, like in scripts.
   [jladage]
 
-Internal:
 
-- Test with tox against the constraints of each Plone release, instead of buildout.
-  [jladage]
+2.0.0 (2026-11-19)
+------------------
+
+- Plone 6.2 compatibility, drop Plone 4.3, 5.x and Python 2 support;
+  based on the work started by @laulaz on `plone6`.
+  [laulaz, chris-adam]
+
+- The audit settings are not required anymore: Plone 6 refused to save the
+  control panel with a setting turned off.
+  [chris-adam]
+
+- Use ``importlib.metadata`` instead of ``pkg_resources``.
+  [chris-adam]
+
+- Added plone.meta configuration (tox, pre-commit, GitHub Actions).
+  [chris-adam]
+
+- Switched to PEP 420 native namespace packages.
+  [chris-adam]
+
+- Don't install horse-with-no-namespace.
+  [chris-adam]
 
 
 1.8.3 (2022-05-06)
@@ -313,7 +322,7 @@ Internal:
 - Add a view for the audit.log file `@@fingerpointing-audit-log` and link it to portal_actions.
   [pcdummy, hvelarde]
 
-- Make control panel configlet accesible to Site Administrator role (closes `#15`_).
+- Make control panel configlet accessible to Site Administrator role (closes `#15`_).
   [hvelarde]
 
 - Avoid ``ComponentLookupError`` when removing a Plone site (fixes `#4`_).

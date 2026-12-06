@@ -11,18 +11,18 @@ def lifecycle_logger(obj, event):
     """Log content type life cycle events like object creation,
     modification and removal.
     """
-    if not audit_enabled('audit_lifecycle'):
+    if not audit_enabled("audit_lifecycle"):
         return
 
     user, ip = get_request_information()
 
     if IObjectAddedEvent.providedBy(event):
-        action = 'create'
+        action = "create"
     elif IObjectModifiedEvent.providedBy(event):
-        action = 'modify'
+        action = "modify"
     elif IObjectRemovedEvent.providedBy(event):
-        action = 'remove'
+        action = "remove"
     else:  # should never happen
-        action = '-'
+        action = "-"
 
-    log_info.audit(user, ip, action, [('object', AuditObject(obj))])
+    log_info.audit(user, ip, action, [("object", AuditObject(obj))])

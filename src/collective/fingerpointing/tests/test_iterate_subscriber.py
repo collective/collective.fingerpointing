@@ -2,6 +2,7 @@
 
 Dexterity content types have different names.
 """
+
 from collective.fingerpointing.interfaces import IFingerPointingSettings
 from collective.fingerpointing.testing import INTEGRATION_TESTING
 from collective.fingerpointing.testing import UninstallMixin
@@ -19,36 +20,52 @@ class IterateSubscribersTestCase(unittest.TestCase, UninstallMixin):
     layer = INTEGRATION_TESTING
 
     def setUp(self):
-        self.portal = self.layer['portal']
-        self.request = self.layer['request']
+        self.portal = self.layer["portal"]
+        self.request = self.layer["request"]
         self._disable_lifecycle_events()
 
-        with api.env.adopt_roles(['Manager']):
-            self.folder = api.content.create(self.portal, 'Folder', 'folder')
-        self.doc = api.content.create(self.folder, 'Document', 'doc')
+        with api.env.adopt_roles(["Manager"]):
+            self.folder = api.content.create(self.portal, "Folder", "folder")
+        self.doc = api.content.create(self.folder, "Document", "doc")
 
     def _disable_lifecycle_events(self):
-        name = IFingerPointingSettings.__identifier__ + '.audit_lifecycle'
+        name = IFingerPointingSettings.__identifier__ + ".audit_lifecycle"
         api.portal.set_registry_record(name, value=False)
 
     def test_checkout_checkin(self):
         expected = (
-            ('collective.fingerpointing', 'INFO', 'user=test_user_1_ ip=None action=checkout object=<Document at doc> working_copy=<Document at copy_of_doc>'),  # noqa: E501
-            ('collective.fingerpointing', 'INFO', 'user=test_user_1_ ip=None action=checkin object=<Document at copy_of_doc> baseline=<Document at doc>'),  # noqa: E501
+            (
+                "collective.fingerpointing",
+                "INFO",
+                "user=test_user_1_ ip=None action=checkout object=<Document at doc> working_copy=<Document at copy_of_doc>",
+            ),  # noqa: E501
+            (
+                "collective.fingerpointing",
+                "INFO",
+                "user=test_user_1_ ip=None action=checkin object=<Document at copy_of_doc> baseline=<Document at doc>",
+            ),  # noqa: E501
         )
 
-        with LogCapture('collective.fingerpointing', level=INFO) as log:
+        with LogCapture("collective.fingerpointing", level=INFO) as log:
             wc = ICheckinCheckoutPolicy(self.doc).checkout(self.folder)
-            self.doc = ICheckinCheckoutPolicy(wc).checkin('updated')
+            self.doc = ICheckinCheckoutPolicy(wc).checkin("updated")
             log.check(*expected)
 
     def test_checkout_cancel(self):
         expected = (
-            ('collective.fingerpointing', 'INFO', 'user=test_user_1_ ip=None action=checkout object=<Document at doc> working_copy=<Document at copy_of_doc>'),  # noqa: E501
-            ('collective.fingerpointing', 'INFO', 'user=test_user_1_ ip=None action=cancel checkout object=<Document at copy_of_doc> baseline=<Document at doc>'),  # noqa: E501
+            (
+                "collective.fingerpointing",
+                "INFO",
+                "user=test_user_1_ ip=None action=checkout object=<Document at doc> working_copy=<Document at copy_of_doc>",
+            ),  # noqa: E501
+            (
+                "collective.fingerpointing",
+                "INFO",
+                "user=test_user_1_ ip=None action=cancel checkout object=<Document at copy_of_doc> baseline=<Document at doc>",
+            ),  # noqa: E501
         )
 
-        with LogCapture('collective.fingerpointing', level=INFO) as log:
+        with LogCapture("collective.fingerpointing", level=INFO) as log:
             wc = ICheckinCheckoutPolicy(self.doc).checkout(self.folder)
             ICheckinCheckoutPolicy(wc).cancelCheckout()
             log.check(*expected)

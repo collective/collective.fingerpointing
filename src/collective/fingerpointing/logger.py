@@ -14,12 +14,11 @@ import sys
 import time
 import zc.lockfile
 
+commonlogger = logging.getLogger("fingerpointing common")
 
-commonlogger = logging.getLogger('fingerpointing common')
-
-HANDLERS = ('file', 'syslog', 'stream')
-FORMATS = ('text', 'json')
-SYSLOG_FORMAT = '%(message)s'
+HANDLERS = ("file", "syslog", "stream")
+FORMATS = ("text", "json")
+SYSLOG_FORMAT = "%(message)s"
 
 
 class AuditObject:
@@ -38,15 +37,15 @@ class AuditObject:
 
     def as_json(self):
         obj = self.obj
-        if not hasattr(obj, 'getPhysicalPath'):
+        if not hasattr(obj, "getPhysicalPath"):
             return str(self)
-        data = {'path': '/'.join(obj.getPhysicalPath())}
-        uid = getattr(obj, 'UID', None)
+        data = {"path": "/".join(obj.getPhysicalPath())}
+        uid = getattr(obj, "UID", None)
         if callable(uid):
-            data['uid'] = uid()
-        portal_type = getattr(obj, 'portal_type', None)
+            data["uid"] = uid()
+        portal_type = getattr(obj, "portal_type", None)
         if portal_type:
-            data['type'] = portal_type
+            data["type"] = portal_type
         return data
 
 
@@ -54,13 +53,13 @@ class AuditList(tuple):
     """A list of values (e.g. roles), comma separated in the text format."""
 
     def __str__(self):
-        return ','.join(str(v) for v in self)
+        return ",".join(str(v) for v in self)
 
 
 def text_value(value):
     """Render a detail value for the text format, on a single line."""
     # user input (e.g. a login name) must not be able to forge log lines
-    return str(value).replace('\r', '\\r').replace('\n', '\\n')
+    return str(value).replace("\r", "\\r").replace("\n", "\\n")
 
 
 def json_value(value):
@@ -82,14 +81,15 @@ class JSONFormatter(logging.Formatter):
     def format(self, record):
         timestamp = datetime.fromtimestamp(record.created, timezone.utc)
         entry = {
-            'timestamp': timestamp.isoformat(timespec='milliseconds').replace(
-                '+00:00', 'Z'),
-            'level': record.levelname,
-            'logger': record.name,
+            "timestamp": timestamp.isoformat(timespec="milliseconds").replace(
+                "+00:00", "Z"
+            ),
+            "level": record.levelname,
+            "logger": record.name,
         }
-        audit = getattr(record, 'audit', None)
+        audit = getattr(record, "audit", None)
         if audit is None:  # plain log_info('message') calls
-            entry['message'] = record.getMessage()
+            entry["message"] = record.getMessage()
         else:
             entry.update(audit)
         return json.dumps(entry, ensure_ascii=False, default=str)
@@ -103,7 +103,7 @@ class SysLogHandler(logging.handlers.SysLogHandler):
     def format(self, record):
         message = super().format(record)
         if self.socktype == socket.SOCK_STREAM:
-            message += '\n'
+            message += "\n"
         return message
 
 
@@ -111,17 +111,16 @@ def syslog_address(value):
     """Parse 'host:port', 'host', '[ipv6]:port' or a unix socket path
     like '/dev/log'.
     """
-    if value.startswith('/'):
+    if value.startswith("/"):
         return value
-    host, sep, port = value.rpartition(':')
-    if not sep or host.count(':') and not host.endswith(']'):
+    host, sep, port = value.rpartition(":")
+    if not sep or host.count(":") and not host.endswith("]"):
         # no port, or a bare IPv6 address
-        return (value.strip('[]'), logging.handlers.SYSLOG_UDP_PORT)
-    return (host.strip('[]'), int(port))
+        return (value.strip("[]"), logging.handlers.SYSLOG_UDP_PORT)
+    return (host.strip("[]"), int(port))
 
 
 class LogInfo:
-
     def __init__(self, config, logformat=LOG_FORMAT):
         self.logger = logging.getLogger(PROJECTNAME)
         self.logfile = None
@@ -141,29 +140,31 @@ class LogInfo:
         self.logfile = None
         self.logger.propagate = True
 
-        log_format = config.get('audit-log-format') or 'text'
+        log_format = config.get("audit-log-format") or "text"
         if log_format not in FORMATS:
-            commonlogger.warning(
-                'Unknown audit-log-format %r; using text', log_format)
-            log_format = 'text'
+            commonlogger.warning("Unknown audit-log-format %r; using text", log_format)
+            log_format = "text"
 
-        handler_type = config.get('audit-log-handler')
-        if not handler_type and config.get('audit-log'):
-            handler_type = 'file'
+        handler_type = config.get("audit-log-handler")
+        if not handler_type and config.get("audit-log"):
+            handler_type = "file"
         if not handler_type:
             commonlogger.warning(
-                'No audit log file specified; audit log view will be disabled')
+                "No audit log file specified; audit log view will be disabled"
+            )
             return None
         if handler_type not in HANDLERS:
             commonlogger.warning(
-                'Unknown audit-log-handler %r; audit events are only '
-                'logged to the event log', handler_type)
+                "Unknown audit-log-handler %r; audit events are only "
+                "logged to the event log",
+                handler_type,
+            )
             return None
 
-        if handler_type == 'file':
+        if handler_type == "file":
             handler = self._file_handler(config)
             formatter = logging.Formatter(logformat)
-        elif handler_type == 'syslog':
+        elif handler_type == "syslog":
             handler = self._syslog_handler(config)
             formatter = logging.Formatter(SYSLOG_FORMAT)
         else:
@@ -174,7 +175,7 @@ class LogInfo:
         if handler is None:
             return None
 
-        if log_format == 'json':
+        if log_format == "json":
             formatter = JSONFormatter()
         handler.setFormatter(formatter)
         self.handler = handler
@@ -183,59 +184,63 @@ class LogInfo:
         return None
 
     def _file_handler(self, config):
-        logfile = config.get('audit-log')
+        logfile = config.get("audit-log")
         if not logfile:
             commonlogger.warning(
-                'audit-log-handler is file, but no audit-log file name is '
-                'specified; audit events are only logged to the event log')
+                "audit-log-handler is file, but no audit-log file name is "
+                "specified; audit events are only logged to the event log"
+            )
             return None
         # if either of maxBytes or backupCount is zero, rollover never occurs
-        maxBytes = int(config.get('audit-log-max-size', 0))
-        backupCount = int(config.get('audit-log-old-files', 0))
+        maxBytes = int(config.get("audit-log-max-size", 0))
+        backupCount = int(config.get("audit-log-old-files", 0))
         handler = logging.handlers.RotatingFileHandler(
             logfile,
             maxBytes=maxBytes,
             backupCount=backupCount,
-            encoding='utf-8',
+            encoding="utf-8",
             delay=True,  # defer file creation to first emit
         )
         self.logfile = logfile
-        commonlogger.info('Logging audit information to ' + logfile)
+        commonlogger.info("Logging audit information to " + logfile)
         return handler
 
     def _syslog_handler(self, config):
-        address = config.get('audit-syslog-address') or 'localhost'
-        socktype = config.get('audit-syslog-socktype') or 'udp'
-        facility = config.get('audit-syslog-facility') or 'user'
+        address = config.get("audit-syslog-address") or "localhost"
+        socktype = config.get("audit-syslog-socktype") or "udp"
+        facility = config.get("audit-syslog-facility") or "user"
         if facility not in SysLogHandler.facility_names:
             commonlogger.warning(
-                'Unknown audit-syslog-facility %r; using user', facility)
-            facility = 'user'
+                "Unknown audit-syslog-facility %r; using user", facility
+            )
+            facility = "user"
         try:
             handler = SysLogHandler(
                 address=syslog_address(address),
                 facility=SysLogHandler.facility_names[facility],
                 socktype=(
-                    socket.SOCK_STREAM if socktype == 'tcp'
-                    else socket.SOCK_DGRAM),
+                    socket.SOCK_STREAM if socktype == "tcp" else socket.SOCK_DGRAM
+                ),
             )
         except (OSError, ValueError):
             # do not keep Zope from starting; but make some noise
             commonlogger.exception(
-                'Cannot log audit information to syslog at %s; audit events '
-                'are only logged to the event log', address)
+                "Cannot log audit information to syslog at %s; audit events "
+                "are only logged to the event log",
+                address,
+            )
             return None
-        handler.ident = PROJECTNAME + ': '
-        if socktype == 'tcp':
+        handler.ident = PROJECTNAME + ": "
+        if socktype == "tcp":
             # messages are framed with a newline, see SysLogHandler.format
             handler.append_nul = False
         commonlogger.info(
-            'Logging audit information to syslog at %s (%s)', address, socktype)
+            "Logging audit information to syslog at %s (%s)", address, socktype
+        )
         return handler
 
     def __call__(self, *args, **kwargs):
-        """Log a message as is; kept for code that calls log_info directly.
-        """
+        """Log a message as is; kept for code that calls log_info directly."""
         self._log(logging.INFO, *args, **kwargs)
 
     def audit(self, user, ip, action, details=(), level=logging.INFO):
@@ -246,17 +251,15 @@ class LogInfo:
         writes them as an object under ``details``.
         """
         details = list(details)
-        extras = ' '.join(
-            f'{name}={text_value(value)}'
-            for name, value in details)
+        extras = " ".join(f"{name}={text_value(value)}" for name, value in details)
         message = AUDIT_MESSAGE.format(user, ip, action, extras)
-        entry = {'action': action, 'user': user, 'ip': ip}
+        entry = {"action": action, "user": user, "ip": ip}
         request = getRequest()
         if request is not None:
-            entry['method'] = request.get('REQUEST_METHOD')
-            entry['url'] = request.get('ACTUAL_URL')
-        entry['details'] = {name: json_value(value) for name, value in details}
-        self._log(level, message, extra={'audit': entry})
+            entry["method"] = request.get("REQUEST_METHOD")
+            entry["url"] = request.get("ACTUAL_URL")
+        entry["details"] = {name: json_value(value) for name, value in details}
+        self._log(level, message, extra={"audit": entry})
 
     def _log(self, level, *args, **kwargs):
         # if no logfile was specified just log the event normally
@@ -266,7 +269,7 @@ class LogInfo:
 
         # otherwise, try to lock the self.logfile then writing to it.
         # This code was taken from ZEO/ClientStorage.py.
-        lockfilename = self.logfile + '.lock'
+        lockfilename = self.logfile + ".lock"
         n = 0
 
         while 1:
@@ -277,7 +280,7 @@ class LogInfo:
                 # https://pypi.python.org/pypi/zc.lockfile#hostname-in-lock-file
                 lock = zc.lockfile.LockFile(
                     lockfilename,
-                    content_template='{pid};{hostname}',
+                    content_template="{pid};{hostname}",
                 )
                 try:
                     self.logger.log(level, *args, **kwargs)

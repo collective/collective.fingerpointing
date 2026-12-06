@@ -3,6 +3,7 @@
 Events are slightly different among Archetypes and Dexterity.
 Also, Dexterity content types have different names.
 """
+
 from collective.fingerpointing.testing import INTEGRATION_TESTING
 from collective.fingerpointing.testing import UninstallMixin
 from logging import INFO
@@ -18,49 +19,97 @@ class LifeCycleSubscribersTestCase(unittest.TestCase, UninstallMixin):
     layer = INTEGRATION_TESTING
 
     def setUp(self):
-        self.portal = self.layer['portal']
-        self.request = self.layer['request']
-        with api.env.adopt_roles(['Manager']):
-            self.folder = api.content.create(self.portal, 'Folder', 'folder')
+        self.portal = self.layer["portal"]
+        self.request = self.layer["request"]
+        with api.env.adopt_roles(["Manager"]):
+            self.folder = api.content.create(self.portal, "Folder", "folder")
 
     def test_file_lifecicle(self):
         expected = (
-            ('collective.fingerpointing', 'INFO', 'user=test_user_1_ ip=None action=create object=<File at /plone/folder/foo>'),  # noqa: E501
-            ('collective.fingerpointing', 'INFO', 'user=test_user_1_ ip=None action=modify object=<Folder at /plone/folder>'),  # noqa: E501
-            ('collective.fingerpointing', 'INFO', 'user=test_user_1_ ip=None action=remove object=<File at /plone/folder/foo>'),  # noqa: E501
-            ('collective.fingerpointing', 'INFO', 'user=test_user_1_ ip=None action=modify object=<Folder at /plone/folder>'),  # noqa: E501
+            (
+                "collective.fingerpointing",
+                "INFO",
+                "user=test_user_1_ ip=None action=create object=<File at /plone/folder/foo>",
+            ),  # noqa: E501
+            (
+                "collective.fingerpointing",
+                "INFO",
+                "user=test_user_1_ ip=None action=modify object=<Folder at /plone/folder>",
+            ),  # noqa: E501
+            (
+                "collective.fingerpointing",
+                "INFO",
+                "user=test_user_1_ ip=None action=remove object=<File at /plone/folder/foo>",
+            ),  # noqa: E501
+            (
+                "collective.fingerpointing",
+                "INFO",
+                "user=test_user_1_ ip=None action=modify object=<Folder at /plone/folder>",
+            ),  # noqa: E501
         )
 
-        with LogCapture('collective.fingerpointing', level=INFO) as log:
-            obj = api.content.create(self.folder, 'File', 'foo')
+        with LogCapture("collective.fingerpointing", level=INFO) as log:
+            obj = api.content.create(self.folder, "File", "foo")
             obj.reindexObject()
             api.content.delete(obj)
             log.check(*expected)
 
     def test_folder_lifecicle(self):
         expected = (
-            ('collective.fingerpointing', 'INFO', 'user=test_user_1_ ip=None action=create object=<Folder at /plone/folder/foo>'),  # noqa: E501
-            ('collective.fingerpointing', 'INFO', 'user=test_user_1_ ip=None action=modify object=<Folder at /plone/folder>'),  # noqa: E501
-            ('collective.fingerpointing', 'INFO', 'user=test_user_1_ ip=None action=remove object=<Folder at /plone/folder/foo>'),  # noqa: E501
-            ('collective.fingerpointing', 'INFO', 'user=test_user_1_ ip=None action=modify object=<Folder at /plone/folder>'),  # noqa: E501
+            (
+                "collective.fingerpointing",
+                "INFO",
+                "user=test_user_1_ ip=None action=create object=<Folder at /plone/folder/foo>",
+            ),  # noqa: E501
+            (
+                "collective.fingerpointing",
+                "INFO",
+                "user=test_user_1_ ip=None action=modify object=<Folder at /plone/folder>",
+            ),  # noqa: E501
+            (
+                "collective.fingerpointing",
+                "INFO",
+                "user=test_user_1_ ip=None action=remove object=<Folder at /plone/folder/foo>",
+            ),  # noqa: E501
+            (
+                "collective.fingerpointing",
+                "INFO",
+                "user=test_user_1_ ip=None action=modify object=<Folder at /plone/folder>",
+            ),  # noqa: E501
         )
 
-        with LogCapture('collective.fingerpointing', level=INFO) as log:
-            obj = api.content.create(self.folder, 'Folder', 'foo')
+        with LogCapture("collective.fingerpointing", level=INFO) as log:
+            obj = api.content.create(self.folder, "Folder", "foo")
             obj.reindexObject()
             api.content.delete(obj)
             log.check(*expected)
 
     def test_image_lifecicle(self):
         expected = (
-            ('collective.fingerpointing', 'INFO', 'user=test_user_1_ ip=None action=create object=<Image at /plone/folder/foo>'),  # noqa: E501
-            ('collective.fingerpointing', 'INFO', 'user=test_user_1_ ip=None action=modify object=<Folder at /plone/folder>'),  # noqa: E501
-            ('collective.fingerpointing', 'INFO', 'user=test_user_1_ ip=None action=remove object=<Image at /plone/folder/foo>'),  # noqa: E501
-            ('collective.fingerpointing', 'INFO', 'user=test_user_1_ ip=None action=modify object=<Folder at /plone/folder>'),  # noqa: E501
+            (
+                "collective.fingerpointing",
+                "INFO",
+                "user=test_user_1_ ip=None action=create object=<Image at /plone/folder/foo>",
+            ),  # noqa: E501
+            (
+                "collective.fingerpointing",
+                "INFO",
+                "user=test_user_1_ ip=None action=modify object=<Folder at /plone/folder>",
+            ),  # noqa: E501
+            (
+                "collective.fingerpointing",
+                "INFO",
+                "user=test_user_1_ ip=None action=remove object=<Image at /plone/folder/foo>",
+            ),  # noqa: E501
+            (
+                "collective.fingerpointing",
+                "INFO",
+                "user=test_user_1_ ip=None action=modify object=<Folder at /plone/folder>",
+            ),  # noqa: E501
         )
 
-        with LogCapture('collective.fingerpointing', level=INFO) as log:
-            obj = api.content.create(self.folder, 'Image', 'foo')
+        with LogCapture("collective.fingerpointing", level=INFO) as log:
+            obj = api.content.create(self.folder, "Image", "foo")
             obj.reindexObject()
             api.content.delete(obj)
             log.check(*expected)
@@ -70,6 +119,6 @@ class LifeCycleSubscribersTestCase(unittest.TestCase, UninstallMixin):
         # if package is not installed
         self.uninstall()
 
-        obj = api.content.create(self.folder, 'Folder', 'foo')
+        obj = api.content.create(self.folder, "Folder", "foo")
         obj.reindexObject()
         api.content.delete(obj)

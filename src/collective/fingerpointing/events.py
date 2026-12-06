@@ -1,4 +1,6 @@
-from collective.fingerpointing.interfaces import ILocalRolesInheritanceModifiedEvent  # noqa: E501
+from collective.fingerpointing.interfaces import (  # noqa: E501
+    ILocalRolesInheritanceModifiedEvent,
+)
 from collective.fingerpointing.interfaces import ILocalRolesModifiedEvent
 from collective.fingerpointing.interfaces import IPrincipalRolesModifiedEvent
 from zope.interface import implementer

@@ -11,7 +11,7 @@ def iterate_logger(event):
     """Log events like content editing checkouts and checkins, if
     plone.app.iterate is installed.
     """
-    if not audit_enabled('audit_iterate'):
+    if not audit_enabled("audit_iterate"):
         return
 
     user, ip = get_request_information()
@@ -20,25 +20,25 @@ def iterate_logger(event):
         return AuditObject(obj, text=str)
 
     if ICheckoutEvent.providedBy(event):
-        action = 'checkout'
+        action = "checkout"
         details = [
-            ('object', ref(event.object)),
-            ('working_copy', ref(event.working_copy)),
+            ("object", ref(event.object)),
+            ("working_copy", ref(event.working_copy)),
         ]
     elif ICheckinEvent.providedBy(event):
-        action = 'checkin'
+        action = "checkin"
         details = [
-            ('object', ref(event.object)),
-            ('baseline', ref(event.baseline)),
+            ("object", ref(event.object)),
+            ("baseline", ref(event.baseline)),
         ]
     elif ICancelCheckoutEvent.providedBy(event):
-        action = 'cancel checkout'
+        action = "cancel checkout"
         details = [
-            ('object', ref(event.object)),
-            ('baseline', ref(event.baseline)),
+            ("object", ref(event.object)),
+            ("baseline", ref(event.baseline)),
         ]
     else:  # should never happen
-        action = '-'
-        details = [('object', AuditObject(event.object))]
+        action = "-"
+        details = [("object", AuditObject(event.object))]
 
     log_info.audit(user, ip, action, details)

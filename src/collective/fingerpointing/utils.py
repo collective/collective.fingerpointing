@@ -18,7 +18,7 @@ def audit_enabled(setting):
     adding users from the command line, and when the package is not
     installed.
     """
-    name = IFingerPointingSettings.__identifier__ + '.' + setting
+    name = IFingerPointingSettings.__identifier__ + "." + setting
     try:
         return api.portal.get_registry_record(name, default=False)
     except (CannotGetPortalError, ComponentLookupError):
@@ -31,20 +31,20 @@ def get_request_information():
     try:
         user_id = api.user.get_current().getMemberId()
     except (AttributeError, CannotGetPortalError):
-        user_id = '-'  # anonymous user, or no Plone site
+        user_id = "-"  # anonymous user, or no Plone site
 
     if request is None:  # e.g. scripts run with zconsole
-        return user_id, '-'
+        return user_id, "-"
 
     # honor Cloudflare real client IP address request header if present
     # see: https://support.cloudflare.com/hc/en-us/articles/200170986
-    if 'HTTP_CF_CONNECTING_IP' in request.environ:
-        ip = request.environ['HTTP_CF_CONNECTING_IP']
+    if "HTTP_CF_CONNECTING_IP" in request.environ:
+        ip = request.environ["HTTP_CF_CONNECTING_IP"]
     # Common proxy configuration
-    elif 'HTTP_X_FORWARDED_FOR' in request.environ:
-        ip = request.environ['HTTP_X_FORWARDED_FOR']
+    elif "HTTP_X_FORWARDED_FOR" in request.environ:
+        ip = request.environ["HTTP_X_FORWARDED_FOR"]
     else:
-        ip = request.getClientAddr() or 'None'  # return 'None' on tests
+        ip = request.getClientAddr() or "None"  # return 'None' on tests
 
     return user_id, ip
 
@@ -57,7 +57,7 @@ def audit_log_files():
     if log_info.has_log_file:
         # retrieve the list of audit log backup files
         logfiles = sorted(
-            [f for f in glob(log_info.logfile + '.*') if '.lock' not in f],
+            [f for f in glob(log_info.logfile + ".*") if ".lock" not in f],
             reverse=True,
         )
         # include active audit log as first element
@@ -67,9 +67,8 @@ def audit_log_files():
 
 
 def audit_log_lines_of(logfile):
-    """Generator for log lines of a log file reversed.
-    """
-    with FileReadBackwards(logfile, encoding='utf-8') as frb:
+    """Generator for log lines of a log file reversed."""
+    with FileReadBackwards(logfile, encoding="utf-8") as frb:
         for line in frb:
             yield line.strip()
 
