@@ -8,10 +8,25 @@
 Finger Pointing
 ***************
 
-.. image:: http://img.shields.io/pypi/v/collective.fingerpointing.svg
-   :target: https://pypi.python.org/pypi/collective.fingerpointing
+|version| |plone| |python| |license| |tests| |meta|
 
-.. image:: https://github.com/collective/collective.fingerpointing/actions/workflows/meta.yml/badge.svg?branch=master
+.. |version| image:: https://img.shields.io/pypi/v/collective.fingerpointing.svg
+    :alt: Latest version on PyPI
+    :target: https://pypi.org/project/collective.fingerpointing/
+.. |plone| image:: https://img.shields.io/pypi/frameworkversions/plone/collective.fingerpointing.svg
+    :alt: Supported Plone versions
+    :target: https://pypi.org/project/collective.fingerpointing/
+.. |python| image:: https://img.shields.io/pypi/pyversions/collective.fingerpointing.svg
+    :alt: Supported Python versions
+    :target: https://pypi.org/project/collective.fingerpointing/
+.. |license| image:: https://img.shields.io/pypi/l/collective.fingerpointing.svg
+    :alt: License
+    :target: https://github.com/collective/collective.fingerpointing/blob/master/docs/LICENSE.txt
+.. |tests| image:: https://github.com/collective/collective.fingerpointing/actions/workflows/test-matrix.yml/badge.svg?branch=master
+    :alt: Result of the tests
+    :target: https://github.com/collective/collective.fingerpointing/actions/workflows/test-matrix.yml
+.. |meta| image:: https://github.com/collective/collective.fingerpointing/actions/workflows/meta.yml/badge.svg?branch=master
+    :alt: Result of the code quality checks
     :target: https://github.com/collective/collective.fingerpointing/actions/workflows/meta.yml
 
 Finger Pointing keeps an audit log of a Plone site: who did what, when, and from which IP address.
