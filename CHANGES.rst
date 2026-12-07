@@ -65,6 +65,9 @@ Bug fixes:
   Before, the log was never rotated without ``audit-log-old-files``.
   [jladage]
 
+- Rewrite the README, with a chapter for security officers: what is logged and what is not, NIS2, protecting the logs, and personal data.
+  [jladage]
+
 - Update the screenshots in the documentation.
   Fixes `#71 <https://github.com/collective/collective.fingerpointing/issues/71>`_.
   [jladage]

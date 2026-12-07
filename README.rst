@@ -8,89 +8,139 @@
 Finger Pointing
 ***************
 
-.. contents:: Table of Contents
-
-Life, the Universe, and Everything
-==================================
-
-Finger Pointing is a NIS2 compliant audit logging tool for Plone websites.
-It records the security-relevant events of a site:
-
-- who logged in or out, and which logins failed;
-- who changed passwords, user properties, group memberships, and global or local roles;
-- who created, modified, removed, published, checked out or checked in content;
-- who changed the configuration of the site (registry records, add-on installs).
-
-Every event records the user, the IP address and what has changed, as plain text or as JSON.
-Finger Pointing is meant to be combined with log monitoring tools like SigNoz_, Grafana Loki, Graylog, Elastic or Wazuh:
-it writes the events to a separate audit log file, to syslog, or to standard output for container log collectors.
-Those tools take care of the parts of NIS2 that a website cannot do on its own:
-storing the logs centrally and out of reach of the site, retaining them, and alerting on suspicious activity.
-
-Other features included:
-
-- configurable via control panel configlet, zope.conf or environment variables
-- log entries can be easily visualized by users with permissions to do so
-- support for Cloudflare's ``CF-Connecting-IP`` and the ``X-Forwarded-For`` request headers to log real client IP addresses
-- support for automatic log rotation based on audit log file size
-
-.. _SigNoz: https://signoz.io
-
-Compatibility
--------------
-
-Version 2.x supports:
-
-========= ====================
-Plone     Python
-========= ====================
-6.2       3.11, 3.12, 3.13, 3.14, 3.15
-========= ====================
-
-Both Classic UI and Volto (through plone.restapi) are supported.
-
-Use version 1.8.x for Plone 4.3, 5.1, 5.2 and 6.0 on Python 2.7 or 3.6 – 3.9.
-
-Translations
-------------
-
-This product has been translated into
-
-- Brazilian Portuguese
-- Chinese Simplified
-- French
-- German
-- Spanish
-
-
-Mostly Harmless
-===============
-
 .. image:: http://img.shields.io/pypi/v/collective.fingerpointing.svg
    :target: https://pypi.python.org/pypi/collective.fingerpointing
 
 .. image:: https://github.com/collective/collective.fingerpointing/actions/workflows/meta.yml/badge.svg?branch=master
     :target: https://github.com/collective/collective.fingerpointing/actions/workflows/meta.yml
 
-Got an idea? Found a bug? Let us know by `opening a support ticket`_.
+Finger Pointing keeps an audit log of a Plone site: who did what, when, and from which IP address.
+It helps you to detect misuse, to investigate incidents, and to meet the logging requirements of NIS2.
 
-.. _`opening a support ticket`: https://github.com/collective/collective.fingerpointing/issues
+It records:
 
-Known Issues
-------------
+- who logged in or out, and which logins failed;
+- who changed passwords, user properties, group memberships, and global or local roles;
+- who created, modified, moved, removed, published, checked out or checked in content;
+- who changed the configuration of the site (registry records, add-on installs).
 
-Running your site behind a CDN or proxy that does not set ``CF-Connecting-IP`` or ``X-Forwarded-For`` may result in inconsistent IP addresses being logged.
-``X-Forwarded-For`` is logged as is, so it may contain a list of addresses.
+Events are written as plain text or JSON to a separate file, to syslog, or to standard output.
+From there, a log monitoring tool like SigNoz_, Grafana Loki, Graylog, Elastic or Wazuh can store them and raise alerts.
+Administrators can also read and search the audit log in Plone itself.
 
-The registry audit logs the new value of every record that is modified.
-If your site stores secrets like API keys in the registry, they end up in the audit log;
-disable "Audit Registry?" in the control panel if that is a problem.
+.. _SigNoz: https://signoz.io
 
-Don't Panic
-===========
+- **Security officers**: read `For security officers`_ on what is logged, what is not, and how to protect the logs.
+- **Administrators and developers**: go to Installation_ and Configuration_.
+
+.. contents:: Table of Contents
+
+For security officers
+=====================
+
+In short
+--------
+
+- Every event has a time, a user, an IP address, an action and its details.
+- All groups of events are switched on when the add-on is activated.
+- The password fields of forms and requests are never logged. For changes to user properties, only the names of the properties are logged, not their values.
+- User input cannot forge log lines: line breaks are escaped.
+- Failed logins have level ``WARNING``, so you can easily set an alert on them.
+- The code is open source, and every change is tested automatically.
+
+NIS2
+----
+
+No tool makes an organisation NIS2 compliant: that also takes policies, procedures and people.
+Finger Pointing delivers the log events of the Plone site that you need for it.
+
+`Implementing Regulation (EU) 2024/2690`_ lists in section 3.2.3 of its annex what logs should include, where appropriate.
+That regulation applies to specific digital service providers, but the list is a useful checklist for others as well.
+These are the points that concern a website:
+
+.. list-table::
+    :header-rows: 1
+    :widths: 40 60
+
+    * - The logs should include
+      - What Finger Pointing logs
+    * - \(b) creation, modification or deletion of users, and extension of permissions
+      - Users and groups created and removed, changes to user properties, group memberships, global roles, and local roles set on the sharing page
+    * - \(c) access to systems and applications
+      - Logins and logouts. Viewing pages is not logged: use the access log of your web server for that
+    * - \(d) authentication-related events
+      - Logins, logouts, failed logins and password changes
+    * - \(e) activities performed by administrative accounts
+      - The same events as for any other user, with the user id of the administrator
+    * - \(f) changes to critical configuration
+      - Settings in the registry, which most control panels use, and add-ons installed or uninstalled
+    * - \(k) activation, stopping and pausing of logs
+      - Switching a group of events on or off, except switching off "Audit Registry" itself
+
+Network traffic, system resources, physical access and the like have to be logged elsewhere.
+
+.. _`Implementing Regulation (EU) 2024/2690`: https://eur-lex.europa.eu/eli/reg_impl/2024/2690/oj
+
+Protecting the logs
+-------------------
+
+A log on the web server itself can be changed by anyone who has taken over that server.
+So we recommend to:
+
+- **Send the events to a separate system** right away, where the website and its administrators cannot change or delete them.
+  See `Sending audit events to a log monitoring tool`_.
+- **Set the retention period there**, and back up the logs.
+  Finger Pointing can only limit the size of its own log file, not the age of the events in it.
+- **Encrypt the transport.**
+  The syslog handler does not support TLS: send events to a collector on the same host or private network, and let that forward them encrypted.
+- **Restrict access to the log file**, if you use one.
+  It gets the default file permissions of the Plone process, so other users on the server may be able to read it.
+- **Let your proxy overwrite** the ``CF-Connecting-IP`` and ``X-Forwarded-For`` request headers.
+  Finger Pointing trusts them, so a client could otherwise log a false IP address.
+- **Synchronise the clocks** of your servers.
+  The JSON format logs the time in UTC, the text format in the local time of the server.
+
+Good events to set an alert on:
+
+- many ``login failed`` events for one login name or from one IP address;
+- ``roles change`` events that give someone the role Manager or Site Administrator;
+- ``modify`` events for records with ``IFingerPointingSettings`` in their name: someone changes what is logged.
+  Switching off "Audit Registry" itself is not logged, so also watch for ``modify`` events that stop coming in;
+- no events at all for an unusually long time.
+
+Personal data
+-------------
+
+The audit log contains personal data: user ids, login names and IP addresses.
+Only give access to people who need it, and do not keep the events longer than necessary.
+
+- The permission ``collective.fingerpointing: View Audit Log`` gives access to the audit log in Plone, and ``collective.fingerpointing: Setup`` to the settings.
+  By default, the roles Manager and Site Administrator have both.
+  You can change that with a ``rolemap.xml`` in your own add-on, for instance to give access to a role for security officers.
+- For a failed login, the login name is logged as it was typed.
+  Now and then somebody types a password there by mistake.
+- The registry audit logs the new value of every setting that is changed.
+  If your site stores secrets like API keys in the registry, they end up in the audit log.
+  Switch off "Audit Registry" if that is a problem.
+
+What is not logged
+------------------
+
+- Viewing or downloading content.
+- Failed logins with HTTP basic authentication, or with a login method that does not use the login form or the ``@login`` endpoint, like single sign-on.
+  Log those in the proxy or at the identity provider.
+- Successful logins with such a method, unless it fires the login event of Plone.
+  What those users do after that is logged as usual.
+- Local roles that are not set on the sharing page or with the ``@sharing`` endpoint, for instance by code or in the Zope Management Interface.
+- Most other changes in the Zope Management Interface, like changes to permissions.
+- Anything in a Plone site where the add-on is not activated: activate it in every site of your Zope instance.
+
+Events are logged at the moment they happen.
+If the request fails after that, Plone undoes the change, but the event stays in the log.
+When Plone retries a request, an event can be logged twice.
 
 Installation
-------------
+============
 
 Add ``collective.fingerpointing`` to the dependencies of your project, for instance in ``pyproject.toml``:
 
@@ -117,7 +167,7 @@ When you upgrade from 2.0 or older, run the upgrade step of Finger Pointing in t
 it adds the setting for the new role audit.
 
 Configuration
--------------
+=============
 
 By default, Finger Pointing logs audit events to the Zope event log only.
 Use the settings below to write them to a dedicated destination.
@@ -206,7 +256,7 @@ The ``json`` format writes one object per line, with the details of the event un
 
 Failed logins are logged with level ``WARNING``, all other events with level ``INFO``.
 Values are written on a single line: newlines in user input, like a login name, are escaped in the text format.
-Passwords are never logged, and for property changes only the names of the properties are logged, not their values.
+The password fields of forms and requests are never logged, and for property changes only the names of the properties are logged, not their values.
 
 Audit events
 ------------
@@ -228,6 +278,8 @@ Audit Role Assignments
     - ``local roles inheritance``: inheritance of local roles switched on or off
 Audit Content Type Life Cycle
     - ``create``, ``modify``, ``remove``: content created, modified or removed
+    - ``move``, ``rename``: content moved to another folder or renamed, with its old path.
+      For a folder, only the folder itself is logged, not its contents.
 Audit Workflow Transitions
     - ``workflow transition``: workflow transition, like publishing
 Audit Profile Imports
@@ -293,7 +345,7 @@ Alternatively, send audit events to the syslog receiver of a collector, so they 
     FINGERPOINTING_AUDIT_SYSLOG_FACILITY=authpriv
 
 Usage
------
+=====
 
 Go to 'Site Setup' and select 'Finger Pointing' and enable the events you want to keep an eye on.
 
@@ -341,8 +393,45 @@ The audit log view is only available with the ``file`` handler.
 Without an audit log file you'll see a warning in the event log at startup;
 audit events will be normally logged to the Zope event log.
 
+Compatibility
+=============
+
+Version 2.x supports:
+
+========= ====================
+Plone     Python
+========= ====================
+6.2       3.11, 3.12, 3.13, 3.14, 3.15
+========= ====================
+
+Both Classic UI and Volto (through plone.restapi) are supported.
+
+Use version 1.8.x for Plone 4.3, 5.1, 5.2 and 6.0 on Python 2.7 or 3.6 – 3.9.
+
+Translations
+============
+
+This product has been translated into
+
+- Brazilian Portuguese
+- Chinese Simplified
+- French
+- German
+- Spanish
+
+
+Support
+=======
+
+Got an idea? Found a bug? Let us know by `opening a support ticket`_.
+
+Did you find a security problem? Please do not open a public ticket, but `report it to the Plone security team`_.
+
+.. _`opening a support ticket`: https://github.com/collective/collective.fingerpointing/issues
+.. _`report it to the Plone security team`: https://plone.org/security/report
+
 Development
------------
+===========
 
 Run the tests against the constraints of a Plone release with tox, for instance:
 
