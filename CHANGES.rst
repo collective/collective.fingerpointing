@@ -6,11 +6,17 @@ Changelog
 
 Breaking changes:
 
+- Drop support for Python 3.10, which is end of life.
+  [jladage]
+
 - Newlines in logged values are escaped in the text format, so user input like a login name cannot forge audit log lines.
   This changes how multi-line registry values are logged.
   [jladage]
 
 New features:
+
+- Add support for Python 3.15.
+  [jladage]
 
 - Position Finger Pointing as NIS2 audit logging for Plone, to be combined with log monitoring tools like Grafana Loki.
   [jladage]

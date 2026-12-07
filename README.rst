@@ -44,7 +44,7 @@ Version 2.x supports:
 ========= ====================
 Plone     Python
 ========= ====================
-6.2       3.10, 3.11, 3.12, 3.13, 3.14
+6.2       3.11, 3.12, 3.13, 3.14, 3.15
 ========= ====================
 
 Both Classic UI and Volto (through plone.restapi) are supported.
