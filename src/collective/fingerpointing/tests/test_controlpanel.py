@@ -72,6 +72,10 @@ class RegistryTestCase(unittest.TestCase, UninstallMixin):
         self.assertTrue(hasattr(self.settings, "audit_pas"))
         self.assertEqual(self.settings.audit_pas, True)
 
+    def test_audit_roles_record_in_registry(self):
+        self.assertTrue(hasattr(self.settings, "audit_roles"))
+        self.assertEqual(self.settings.audit_roles, True)
+
     def test_audit_lifecycle_record_in_registry(self):
         self.assertTrue(hasattr(self.settings, "audit_lifecycle"))
         self.assertEqual(self.settings.audit_lifecycle, True)
@@ -97,6 +101,7 @@ class RegistryTestCase(unittest.TestCase, UninstallMixin):
 
         records = [
             IFingerPointingSettings.__identifier__ + ".audit_pas",
+            IFingerPointingSettings.__identifier__ + ".audit_roles",
             IFingerPointingSettings.__identifier__ + ".audit_lifecycle",
             IFingerPointingSettings.__identifier__ + ".audit_workflow",
             IFingerPointingSettings.__identifier__ + ".audit_profile_imports",

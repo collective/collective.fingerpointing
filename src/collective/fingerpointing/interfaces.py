@@ -1,5 +1,7 @@
 from collective.fingerpointing import _
+from zope.interface import Attribute
 from zope.interface import Interface
+from zope.interface.interfaces import IObjectEvent
 from zope.schema import Bool
 
 
@@ -13,8 +15,19 @@ class IFingerPointingSettings(Interface):
     audit_pas = Bool(
         title=_("Audit Authentication Service?"),
         description=_(
-            "Log authentication events like users logging in and loggin out."
-        ),  # noqa: E501
+            "Log authentication events like users logging in and loggin out, "
+            "failed logins, password changes and group membership changes."
+        ),
+        default=True,
+        required=False,
+    )
+
+    audit_roles = Bool(
+        title=_("Audit Role Assignments?"),
+        description=_(
+            "Log changes to the global roles of users and groups, "
+            "and to local roles on content (sharing)."
+        ),
         default=True,
         required=False,
     )
@@ -61,3 +74,34 @@ class IFingerPointingSettings(Interface):
         default=True,
         required=False,
     )
+
+
+class IPrincipalRolesModifiedEvent(Interface):
+    """The global roles of a user or group have been changed.
+
+    PAS does not notify this itself; it is fired by this package.
+    """
+
+    principal_id = Attribute("Id of the user or group")
+    old_roles = Attribute("Roles before the change")
+    new_roles = Attribute("Roles after the change")
+
+
+class ILocalRolesModifiedEvent(IObjectEvent):
+    """The local roles of a user or group on an object have been changed.
+
+    Fired by this package for changes made through the sharing view,
+    both in Classic UI and through the ``@sharing`` REST API endpoint;
+    unlike ``LocalrolesModifiedEvent`` of plone.app.workflow, it tells what
+    has changed.
+    """
+
+    principal_id = Attribute("Id of the user or group")
+    old_roles = Attribute("Local roles before the change")
+    new_roles = Attribute("Local roles after the change")
+
+
+class ILocalRolesInheritanceModifiedEvent(IObjectEvent):
+    """Inheritance of local roles has been switched on or off for an object."""
+
+    inherit = Attribute("True if local roles are inherited from the parent")

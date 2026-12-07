@@ -23,6 +23,7 @@ class GenericSetupSubscribersTestCase(unittest.TestCase):
     def setUp(self):
         self.portal = self.layer["portal"]
         self.request = self.layer["request"]
+        self.setup_tool = self.portal["portal_setup"]
         setRoles(self.portal, TEST_USER_ID, ["Manager"])
 
         # disable registry audit

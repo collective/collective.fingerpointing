@@ -1,6 +1,6 @@
 from setuptools import setup
 
-version = "2.0.1.dev0"
+version = "2.1.0.dev0"
 description = "Keep track of different events and write them down to an audit log."
 long_description = (
     open("README.rst").read()
@@ -22,34 +22,38 @@ setup(
         "Framework :: Plone :: Addon",
         "Framework :: Plone",
         "Intended Audience :: System Administrators",
-        "License :: OSI Approved :: GNU General Public License v2 (GPLv2)",
         "Operating System :: OS Independent",
         "Programming Language :: Python :: 3",
-        "Programming Language :: Python :: 3.10",
         "Programming Language :: Python :: 3.11",
         "Programming Language :: Python :: 3.12",
         "Programming Language :: Python :: 3.13",
         "Programming Language :: Python :: 3.14",
+        "Programming Language :: Python :: 3.15",
         "Programming Language :: Python",
         "Topic :: Software Development :: Libraries :: Python Modules",
         "Topic :: System :: Logging",
     ],
-    keywords="plone events subscribers log audit security",
+    keywords="plone events subscribers log audit security nis2 syslog",
     author="Hector Velarde",
     author_email="hector.velarde@gmail.com",
-    url="https://github.com/collective/collective.fingerpointing",
+    project_urls={
+        "Source": "https://github.com/collective/collective.fingerpointing",
+    },
+    license_expression="GPL-2.0-only",
     include_package_data=True,
     zip_safe=False,
-    python_requires=">=3.10",
+    python_requires=">=3.11",
     install_requires=[
         "file_read_backwards",
         "plone.api >=1.5.1",
         "plone.app.registry",
+        "plone.app.workflow",
         "plone.registry",
         "Products.CMFCore",
         "plone.base",
         "Products.CMFPlone",
         "Products.GenericSetup",
+        "Products.PlonePAS",
         "Products.PluggableAuthService >=1.11.0",
         "zc.lockfile>=1.2.1",
         "zope.globalrequest",
@@ -67,8 +71,8 @@ setup(
             "plone.app.robotframework",
             "plone.app.testing",
             "plone.browserlayer",
+            "plone.restapi",
             "plone.testing",
-            "Products.PlonePAS",
             "robotsuite",
             "testfixtures",
             "zope.component",

@@ -1,10 +1,63 @@
 Changelog
 =========
 
-2.0.1 (unreleased)
+2.1.0 (unreleased)
 ------------------
 
-- Nothing changed yet.
+Breaking changes:
+
+- Drop support for Python 3.10, which is end of life.
+  [jladage]
+
+- Newlines in logged values are escaped in the text format, so user input like a login name cannot forge audit log lines.
+  This changes how multi-line registry values are logged.
+  [jladage]
+
+New features:
+
+- Add support for Python 3.15.
+  [jladage]
+
+- Position Finger Pointing as NIS2 audit logging for Plone, to be combined with log monitoring tools like Grafana Loki.
+  [jladage]
+
+- Add ``audit-log-handler`` setting to write audit events to a file (the default), to syslog over UDP or TCP, or to standard output for container log collectors.
+  [jladage]
+
+- Add ``audit-log-format`` setting: ``text`` (the default, as before) or ``json``, one object per line with the details of the event.
+  [jladage]
+
+- All settings can also be set with ``FINGERPOINTING_*`` environment variables, which override ``zope.conf``.
+  [jladage]
+
+- Log failed logins, through the Classic UI login form and the ``@login`` REST API endpoint used by Volto, with level ``WARNING``.
+  [jladage]
+
+- Log group creation, group membership changes, password changes and changes to user properties.
+  Only the names of changed properties are logged, never passwords or property values.
+  Fixes `#40 <https://github.com/collective/collective.fingerpointing/issues/40>`_.
+  [jladage]
+
+- Add "Audit Role Assignments" setting (upgrade step to profile version 6), to log changes to global roles of users and groups, to local roles through the sharing view and the ``@sharing`` REST API endpoint, and to local role inheritance.
+  Plone fires no events for global role changes, and its event for local role changes does not tell what has changed, so Finger Pointing patches the PlonePAS role manager and the sharing view to fire ``IPrincipalRolesModifiedEvent``, ``ILocalRolesModifiedEvent`` and ``ILocalRolesInheritanceModifiedEvent``.
+  With Products.PluggableAuthService 4.3 or later, use its ``IRoleAssignedToPrincipalEvent`` and ``IRoleRemovedFromPrincipalEvent`` instead of patching ``assignRoleToPrincipal`` and ``removeRoleFromPrincipal``.
+  With older versions, log a warning at startup to pin Products.PluggableAuthService to 4.3 or newer.
+  [jladage]
+
+- Add ``log_info.audit(user, ip, action, details)`` to log audit events with structured details from other packages.
+  Calling ``log_info(message)`` still works.
+  [jladage]
+
+Bug fixes:
+
+- Write the audit log file as UTF-8, whatever the locale.
+  [jladage]
+
+- Remove the old handler when the logger is reconfigured without an audit log file.
+  [jladage]
+
+- Do not fail when an event is fired outside a request or a Plone site, like in scripts.
+  [jladage]
 
 
 2.0.0 (2026-11-19)

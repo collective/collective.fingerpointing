@@ -205,3 +205,44 @@ class To5TestCase(BaseUpgradeTestCase):
         settings = registry.forInterface(IFingerPointingSettings)
         self.assertTrue(hasattr(settings, "audit_profile_imports"))
         self.assertEqual(settings.audit_profile_imports, True)
+
+
+class To6TestCase(BaseUpgradeTestCase):
+
+    from_ = "5"
+    to_ = "6"
+
+    def test_profile_version(self):
+        version = self.setup.getLastVersionForProfile(self.profile_id)[0]
+        self.assertEqual(version, self.from_)
+
+    def test_registered_steps(self):
+        steps = len(self.setup.listUpgrades(self.profile_id)[0])
+        self.assertEqual(steps, 1)
+
+    def test_add_audit_roles(self):
+        # check if the upgrade step is registered
+        title = "Add new field audit_roles to configlet"
+        step = self._get_upgrade_step_by_title(title)
+        self.assertIsNotNone(step)
+
+        from collective.fingerpointing.interfaces import (  # noqa: E501
+            IFingerPointingSettings,
+        )
+        from plone.registry.interfaces import IRegistry
+        from zope.component import getUtility
+
+        registry = getUtility(IRegistry)
+
+        # simulate state on previous version
+        record = IFingerPointingSettings.__identifier__ + ".audit_roles"
+        del registry.records[record]
+
+        with self.assertRaises(KeyError):
+            registry.forInterface(IFingerPointingSettings)
+
+        # execute upgrade step and verify changes were applied
+        self._do_upgrade(step)
+        settings = registry.forInterface(IFingerPointingSettings)
+        self.assertTrue(hasattr(settings, "audit_roles"))
+        self.assertEqual(settings.audit_roles, True)

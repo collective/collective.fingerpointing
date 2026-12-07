@@ -75,6 +75,10 @@ class Fixture(PloneSandboxLayer):
 
             self.loadZCML(package=plone.app.iterate)
 
+        import plone.restapi
+
+        self.loadZCML(package=plone.restapi)
+
         import collective.fingerpointing
 
         self.loadZCML(package=collective.fingerpointing)
@@ -83,6 +87,7 @@ class Fixture(PloneSandboxLayer):
         if HAS_ITERATE:
             self.applyProfile(portal, "plone.app.iterate:default")
 
+        self.applyProfile(portal, "plone.restapi:default")
         self.applyProfile(portal, "collective.fingerpointing:default")
         portal.portal_workflow.setDefaultChain("simple_publication_workflow")
         # robot users: a Manager and a plain Member; the PAS subscriber
