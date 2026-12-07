@@ -330,6 +330,13 @@ It shows the events in a table, newest first, and can be filtered:
 
     The Finger Pointing audit log view.
 
+.. figure:: https://raw.githubusercontent.com/collective/collective.fingerpointing/master/docs/audit-log-search.png
+    :align: left
+    :alt: The audit log view filtered on "login", with two logins and a failed login
+    :width: 768px
+
+    The audit log view, filtered on "login".
+
 The audit log view is only available with the ``file`` handler.
 Without an audit log file you'll see a warning in the event log at startup;
 audit events will be normally logged to the Zope event log.
