@@ -37,15 +37,15 @@ Filter the audit log
     [Arguments]  ${query}
     Input text  css=input[name="query"]  ${query}
     Click button  css=input[type="submit"][value="filter"]
-    Wait until element is visible  css=pre
+    Wait until element is visible  css=#audit-log
 
 The audit log contains
     [Arguments]  ${text}
-    Element should contain  css=pre  ${text}
+    Element should contain  css=#audit-log  ${text}
 
 The audit log does not contain
     [Arguments]  ${text}
-    Element should not contain  css=pre  ${text}
+    Element should not contain  css=#audit-log  ${text}
 
 Open the settings from the site setup
     Go to  ${PLONE_URL}/@@overview-controlpanel

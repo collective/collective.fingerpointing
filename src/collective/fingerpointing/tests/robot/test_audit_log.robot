@@ -10,14 +10,14 @@ The manager reads the audit log from the user menu
     Log in as manager
     The personal action links to  audit-log  ${AUDIT_LOG_URL}
     Open the audit log
-    The audit log contains  user=manager
-    The audit log contains  action=login
+    The audit log contains  manager
+    The audit log contains  login
 
 Content creations are in the audit log
     A folder is created  robot-created-folder
     Log in as manager
     Open the audit log
-    The audit log contains  action=create object=
+    The audit log contains  create object=
     The audit log contains  /plone/robot-created-folder>
 
 The manager filters the audit log
@@ -26,9 +26,9 @@ The manager filters the audit log
     Open the audit log
     Filter the audit log  robot-filtered-folder
     The audit log contains  /plone/robot-filtered-folder>
-    The audit log does not contain  action=login
+    The audit log does not contain  login
     Click link  clear
-    The audit log contains  action=login
+    The audit log contains  login
 
 A member has no audit log
     Log in as member

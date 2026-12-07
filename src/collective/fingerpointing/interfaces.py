@@ -15,7 +15,7 @@ class IFingerPointingSettings(Interface):
     audit_pas = Bool(
         title=_("Audit Authentication Service?"),
         description=_(
-            "Log authentication events like users logging in and loggin out, "
+            "Log authentication events like users logging in and logging out, "
             "failed logins, password changes and group membership changes."
         ),
         default=True,

@@ -4,6 +4,7 @@ from collective.fingerpointing.config import LOG_FORMAT
 from collective.fingerpointing.config import PROJECTNAME
 from datetime import datetime
 from datetime import timezone
+from ZConfig.datatypes import stock_datatypes
 from zope.globalrequest import getRequest
 
 import json
@@ -19,6 +20,9 @@ commonlogger = logging.getLogger("fingerpointing common")
 HANDLERS = ("file", "syslog", "stream")
 FORMATS = ("text", "json")
 SYSLOG_FORMAT = "%(message)s"
+
+# number of bytes, optionally with a KB, MB or GB suffix
+byte_size = stock_datatypes["byte-size"]
 
 
 class AuditObject:
@@ -192,8 +196,8 @@ class LogInfo:
             )
             return None
         # if either of maxBytes or backupCount is zero, rollover never occurs
-        maxBytes = int(config.get("audit-log-max-size", 0))
-        backupCount = int(config.get("audit-log-old-files", 0))
+        maxBytes = byte_size(str(config.get("audit-log-max-size", 0)))
+        backupCount = int(config.get("audit-log-old-files", 1))
         handler = logging.handlers.RotatingFileHandler(
             logfile,
             maxBytes=maxBytes,

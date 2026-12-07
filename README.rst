@@ -129,7 +129,7 @@ Set them in ``zope.conf``:
 
     <product-config collective.fingerpointing>
         audit-log /var/log/plone/audit.log
-        audit-log-max-size 10485760
+        audit-log-max-size 10MB
         audit-log-old-files 30
     </product-config>
 
@@ -172,7 +172,7 @@ audit-log-format
 audit-log
     The filename of the audit log. Add file name to create Finger Pointing audit file.
 audit-log-max-size
-    Maximum size of audit log file (in bytes). Adding this max size enables log rotation.
+    Maximum size of audit log file, in bytes or with a ``KB``, ``MB`` or ``GB`` suffix. Adding this max size enables log rotation.
 audit-log-old-files
     Number of previous log files to retain when log rotation is enabled. Defaults to 1.
 audit-syslog-address
@@ -299,7 +299,7 @@ Go to 'Site Setup' and select 'Finger Pointing' and enable the events you want t
 
 .. figure:: https://raw.githubusercontent.com/collective/collective.fingerpointing/master/docs/controlpanel.png
     :align: center
-    :height: 600px
+    :alt: The control panel with a setting for each group of events
     :width: 768px
 
     The Finger Pointing control panel configlet.
@@ -320,12 +320,12 @@ These events are also logged in the audit log file:
     2026-10-26 10:24:19,717 - INFO - user=admin ip=127.0.0.1 action=logout
     2026-10-26 10:24:28,415 - INFO - user=admin ip=127.0.0.1 action=login
 
-An audit log view is available in the user menu to users with the `collective.fingerpointing: View Audit Log` permission:
+An audit log view is available in the user menu to users with the `collective.fingerpointing: View Audit Log` permission.
+It shows the events in a table, newest first, and can be filtered:
 
 .. figure:: https://raw.githubusercontent.com/collective/collective.fingerpointing/master/docs/audit-log-view.png
     :align: left
-    :alt: Finger Pointing
-    :height: 480px
+    :alt: The audit log view: a table of events with filter and pagination
     :width: 768px
 
     The Finger Pointing audit log view.
