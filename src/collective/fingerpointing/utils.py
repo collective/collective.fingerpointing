@@ -7,7 +7,16 @@ from plone.api.exc import CannotGetPortalError
 from zope.globalrequest import getRequest
 from zope.interface.interfaces import ComponentLookupError
 
+import json
 import os
+import re
+
+# a line in the text format, see LOG_FORMAT and AUDIT_MESSAGE
+AUDIT_LINE = re.compile(
+    r"(?P<time>\S+ \S+) - (?P<level>[A-Z]+) - "
+    r"(?:user=(?P<user>.*?) ip=(?P<ip>.*?) action=(?P<action>.*?)(?: (?=\w+=)|$))?"
+    r"(?P<details>.*)"
+)
 
 
 def audit_enabled(setting):
@@ -55,11 +64,13 @@ def audit_log_files():
     """
     logfiles = []
     if log_info.has_log_file:
-        # retrieve the list of audit log backup files
-        logfiles = sorted(
-            [f for f in glob(log_info.logfile + ".*") if ".lock" not in f],
-            reverse=True,
-        )
+        # retrieve the list of audit log backup files: .1 is the newest
+        backups = {}
+        for filename in glob(log_info.logfile + ".*"):
+            suffix = filename.rpartition(".")[2]
+            if suffix.isdecimal():
+                backups[int(suffix)] = filename
+        logfiles = [backups[number] for number in sorted(backups)]
         # include active audit log as first element
         if os.path.exists(log_info.logfile):
             logfiles.insert(0, log_info.logfile)
@@ -81,3 +92,51 @@ def all_audit_log_lines():
     """
     for logfile in audit_log_files():
         yield from audit_log_lines_of(logfile)
+
+
+def count_audit_log_lines(query=""):
+    """Return the number of lines in all audit logs that contain the query."""
+    total = 0
+    for logfile in audit_log_files():
+        with open(logfile, encoding="utf-8", errors="replace") as f:
+            total += sum(1 for line in f if query in line)
+    return total
+
+
+def _detail_text(value):
+    """Render a value in the details of the JSON format, like the text format."""
+    if isinstance(value, dict) and "path" in value:
+        return value["path"]
+    if isinstance(value, list):
+        return ",".join(str(v) for v in value)
+    return str(value)
+
+
+def parse_audit_log_line(line):
+    """Return the columns of a line in the audit log, in text or JSON format.
+
+    A line that is not an audit event is returned as details only.
+    """
+    columns = dict.fromkeys(("time", "level", "user", "ip", "action", "details"), "")
+    if line.startswith("{"):
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            entry = {"message": line}
+        details = entry.get("details") or {}
+        columns.update(
+            time=entry.get("timestamp", ""),
+            level=entry.get("level", ""),
+            user=entry.get("user", ""),
+            ip=entry.get("ip", ""),
+            action=entry.get("action", ""),
+            details=entry.get("message")
+            or " ".join(f"{k}={_detail_text(v)}" for k, v in details.items()),
+        )
+        return columns
+    match = AUDIT_LINE.fullmatch(line)
+    if match is None:
+        columns["details"] = line
+    else:
+        columns.update(match.groupdict(default=""))
+    return columns

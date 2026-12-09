@@ -1,74 +1,62 @@
 from collective.fingerpointing.logger import log_info
 from collective.fingerpointing.utils import all_audit_log_lines
+from collective.fingerpointing.utils import count_audit_log_lines
+from collective.fingerpointing.utils import parse_audit_log_line
+from itertools import islice
+from plone.base.batch import Batch
 from Products.Five.browser import BrowserView
 
 DEFAULT_SIZE = 100
+SIZES = (50, 100, 200, 500, 1000)
+
+
+class AuditLogPage(list):
+    """The events on one page; tells Batch how many there are in total."""
+
+    actual_result_count = 0
 
 
 class LogView(BrowserView):
+    sizes = SIZES
+
     @property
     def available(self):
         return log_info.has_log_file
 
-    @property
-    def page(self):
+    def _number(self, name, default, minimum):
         try:
-            return int(self.request.form.get("page", 1))
+            return max(int(self.request.form.get(name, default)), minimum)
         except ValueError:
-            return 1
+            return default
+
+    @property
+    def start(self):
+        return self._number("b_start", 0, minimum=0)
 
     @property
     def size(self):
-        try:
-            return int(self.request.form.get("size", DEFAULT_SIZE))
-        except ValueError:
-            return DEFAULT_SIZE
+        return min(self._number("b_size", DEFAULT_SIZE, minimum=1), max(SIZES))
 
     @property
     def query(self):
         return self.request.form.get("query", "").strip()
 
-    def _filtered_audit_log_lines(self):
-        """Generator for requested filtered log lines."""
+    def batch(self):
+        """Return the requested page of events, newest first.
+
+        Only the lines on that page are parsed.
+        """
         query = self.query
-        for line in all_audit_log_lines():
-            if not query or query in line:
-                yield line
-
-    def _batched_audit_log_lines(self):
-        """Generator for requested batch of the already filtered log lines."""
-        start = (self.page - 1) * self.size
-        end = start + self.size
-        for pos, line in enumerate(self._filtered_audit_log_lines()):
-            if pos >= end:
-                break
-            if pos < start:
-                continue
-            yield line
-
-    def build_audit_log(self):
-        """Triggers build and sets attributes for use in template."""
-        lines = list(self._batched_audit_log_lines())
-        self.audit_log = "\n".join(lines)
-        self.has_next = len(lines) == self.size
-        self.has_prev = self.page > 1
+        total = count_audit_log_lines(query)
+        start = self.start if self.start < total else 0
+        lines = (line for line in all_audit_log_lines() if query in line)
+        events = AuditLogPage(
+            parse_audit_log_line(line)
+            for line in islice(lines, start, start + self.size)
+        )
+        events.actual_result_count = total
+        return Batch(events, self.size, start)
 
     @property
     def base_url(self):
         return self.context.absolute_url() + "/@@fingerpointing-audit-log"
-
-    def pagination_url(self, type_, size=None):
-        params = {"size": size if size is not None else self.size}
-        if self.query:
-            params["query"] = self.query
-        if type_ == "first":
-            params["page"] = 1
-        if type_ == "prev":
-            params["page"] = self.page - 1
-        if type_ == "next":
-            params["page"] = self.page + 1
-        return (
-            self.base_url
-            + "?"
-            + "&".join([k + "=" + str(v) for k, v in params.items()])
-        )

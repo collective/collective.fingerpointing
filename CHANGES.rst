@@ -30,6 +30,13 @@ New features:
 - All settings can also be set with ``FINGERPOINTING_*`` environment variables, which override ``zope.conf``.
   [jladage]
 
+- Show the audit log view as a table, for both log formats, with the standard Plone pagination above and below it.
+  [jladage]
+
+- Accept a ``KB``, ``MB`` or ``GB`` suffix in ``audit-log-max-size``, like ``10MB``.
+  Fixes `#52 <https://github.com/collective/collective.fingerpointing/issues/52>`_.
+  [jladage]
+
 - Log failed logins, through the Classic UI login form and the ``@login`` REST API endpoint used by Volto, with level ``WARNING``.
   [jladage]
 
@@ -54,6 +61,25 @@ New features:
   [jladage]
 
 Bug fixes:
+
+- Show rotated files in the right order in the audit log view, newest first.
+  Fixes `#118 <https://github.com/collective/collective.fingerpointing/issues/118>`_.
+  [jladage]
+
+- Keep one old file by default when ``audit-log-max-size`` is set, as documented.
+  Before, the log was never rotated without ``audit-log-old-files``.
+  [jladage]
+
+- Rewrite the README, with a chapter for security officers: what is logged and what is not, NIS2, protecting the logs, and personal data.
+  [jladage]
+
+- Update the screenshots in the documentation.
+  Fixes `#71 <https://github.com/collective/collective.fingerpointing/issues/71>`_.
+  [jladage]
+
+- Remove the byline from the audit log view.
+  Fixes `#50 <https://github.com/collective/collective.fingerpointing/issues/50>`_.
+  [jladage]
 
 - Write the audit log file as UTF-8, whatever the locale.
   [jladage]

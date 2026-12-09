@@ -41,71 +41,72 @@ class LogViewTestCase(unittest.TestCase):
     def test_available(self):
         self.assertTrue(self.view.available)
 
-    def test_page_and_size_defaults(self):
-        self.assertEqual(self.view.page, 1)
+    def test_start_and_size_defaults(self):
+        self.assertEqual(self.view.start, 0)
         self.assertEqual(self.view.size, 100)
         self.assertEqual(self.view.query, "")
 
-    def test_page_and_size_from_request(self):
-        self.request.form.update({"page": "3", "size": "50", "query": " foo "})
-        self.assertEqual(self.view.page, 3)
+    def test_start_and_size_from_request(self):
+        self.request.form.update({"b_start": "100", "b_size": "50", "query": " foo "})
+        self.assertEqual(self.view.start, 100)
         self.assertEqual(self.view.size, 50)
         self.assertEqual(self.view.query, "foo")
 
-    def test_invalid_page_and_size(self):
-        self.request.form.update({"page": "x", "size": "y"})
-        self.assertEqual(self.view.page, 1)
+    def test_invalid_start_and_size(self):
+        self.request.form.update({"b_start": "x", "b_size": "y"})
+        self.assertEqual(self.view.start, 0)
         self.assertEqual(self.view.size, 100)
+        self.request.form.update({"b_start": "-5", "b_size": "0"})
+        self.assertEqual(self.view.start, 0)
+        self.assertEqual(self.view.size, 1)
+        self.request.form["b_size"] = "1000000"
+        self.assertEqual(self.view.size, 1000)
 
-    def test_build_audit_log_newest_first(self):
+    def _details(self):
+        return [event["details"] for event in self.view.batch()]
+
+    def test_batch_newest_first(self):
         _fresh_audit_log("line one", "line two", "line three")
-        self.view.build_audit_log()
-        lines = self.view.audit_log.split("\n")
-        self.assertEqual(len(lines), 3)
-        self.assertTrue(lines[0].endswith(" - INFO - line three"))
-        self.assertTrue(lines[1].endswith(" - INFO - line two"))
-        self.assertTrue(lines[2].endswith(" - INFO - line one"))
-        self.assertFalse(self.view.has_next)
-        self.assertFalse(self.view.has_prev)
+        self.assertEqual(self._details(), ["line three", "line two", "line one"])
+        self.assertFalse(self.view.batch().multiple_pages)
 
-    def test_build_audit_log_filtered(self):
+    def test_batch_filtered(self):
         _fresh_audit_log("apple", "banana", "apple pie")
         self.request.form["query"] = "apple"
-        self.view.build_audit_log()
-        lines = self.view.audit_log.split("\n")
-        self.assertEqual(len(lines), 2)
-        self.assertTrue(lines[0].endswith("apple pie"))
-        self.assertTrue(lines[1].endswith("apple"))
+        self.assertEqual(self._details(), ["apple pie", "apple"])
+        self.assertEqual(self.view.batch().sequence_length, 2)
+        self.request.form["query"] = "cherry"
+        self.assertEqual(self._details(), [])
+        self.assertIn("No events found.", self.view())
 
-    def test_build_audit_log_batched(self):
+    def test_batch_pages(self):
         _fresh_audit_log("1", "2", "3", "4", "5")
-        self.request.form.update({"size": "2", "page": "2"})
-        self.view.build_audit_log()
-        lines = [line[-1] for line in self.view.audit_log.split("\n")]
-        self.assertEqual(lines, ["3", "2"])
-        self.assertTrue(self.view.has_next)
-        self.assertTrue(self.view.has_prev)
+        self.request.form.update({"b_size": "2", "b_start": "2"})
+        self.assertEqual(self._details(), ["3", "2"])
+        batch = self.view.batch()
+        self.assertEqual(batch.sequence_length, 5)
+        self.assertEqual(batch.pagenumber, 2)
+        self.assertEqual(batch.lastpage, 3)
+        self.request.form["b_start"] = "4"
+        self.assertEqual(self._details(), ["1"])
+        # beyond the last page: show the first
+        self.request.form["b_start"] = "10"
+        self.assertEqual(self._details(), ["5", "4"])
 
-    def test_pagination_url(self):
-        self.request.form.update({"size": "2", "page": "2", "query": "foo"})
-        base = self.portal.absolute_url() + "/@@fingerpointing-audit-log?"
+    def test_render_navigation_above_and_below(self):
+        _fresh_audit_log("a1", "a2", "a3")
+        self.request.form.update({"b_size": "2", "query": "a"})
+        html = self.view()
+        self.assertEqual(html.count('<ul class="pagination">'), 2)
+        table = html.index('id="audit-log"')
+        self.assertLess(html.index('<ul class="pagination">'), table)
+        self.assertGreater(html.rindex('<ul class="pagination">'), table)
 
-        def params(url):
-            self.assertTrue(url.startswith(base))
-            return sorted(url[len(base) :].split("&"))
-
-        self.assertEqual(
-            params(self.view.pagination_url("first")), ["page=1", "query=foo", "size=2"]
-        )
-        self.assertEqual(
-            params(self.view.pagination_url("prev")), ["page=1", "query=foo", "size=2"]
-        )
-        self.assertEqual(
-            params(self.view.pagination_url("next")), ["page=3", "query=foo", "size=2"]
-        )
-        self.assertEqual(
-            params(self.view.pagination_url("size", 50)), ["query=foo", "size=50"]
-        )
+    def test_render_escapes_values(self):
+        _fresh_audit_log("user=- ip=10.0.0.2 action=login failed login=<script>x")
+        html = self.view()
+        self.assertIn("login=&lt;script&gt;x", html)
+        self.assertNotIn("<script>x", html)
 
     def test_render(self):
         _fresh_audit_log("rendered line")
@@ -114,6 +115,7 @@ class LogViewTestCase(unittest.TestCase):
         self.assertIn("rendered line", html)
         self.assertIn('name="query"', html)
         self.assertNotIn("audit log view is disabled", html)
+        self.assertNotIn("section-byline", html)
 
     def test_render_without_audit_log_file(self):
         from collective.fingerpointing.logger import log_info

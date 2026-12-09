@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-10-26 09:11+0000\n"
+"POT-Creation-Date: 2026-12-07 15:28+0000\n"
 "PO-Revision-Date: 2018-03-22 10:49-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -16,120 +16,136 @@ msgstr ""
 "Language: pt_BR\n"
 "X-Generator: Poedit 1.8.7.1\n"
 
-#: ../interfaces.py:18
+#: collective/fingerpointing/browser/logview.pt:99
+msgid "Action"
+msgstr "Ação"
+
+#: collective/fingerpointing/interfaces.py:16
 msgid "Audit Authentication Service?"
 msgstr "Auditar o serviço de identificação?"
 
-#: ../interfaces.py:34
+#: collective/fingerpointing/interfaces.py:36
 msgid "Audit Content Type Life Cycle?"
 msgstr "Auditar o ciclo de vida dos tipos de conteúdo?"
 
-#: ../interfaces.py:62
+#: collective/fingerpointing/interfaces.py:69
 msgid "Audit Iterate?"
 msgstr "Auditar a cópia de trabalho?"
 
-#: ../browser/logview.pt:18
+#: collective/fingerpointing/browser/logview.pt:22
 msgid "Audit Log"
 msgstr "Log de auditoria"
 
-#: ../interfaces.py:47
+#: collective/fingerpointing/interfaces.py:52
 msgid "Audit Profile Imports?"
 msgstr "Auditar a importação de perfis de configuração?"
 
-#: ../interfaces.py:56
+#: collective/fingerpointing/interfaces.py:62
 msgid "Audit Registry?"
 msgstr "Auditar o registro de configuração?"
 
-#: ../interfaces.py:26
+#: collective/fingerpointing/interfaces.py:26
 msgid "Audit Role Assignments?"
 msgstr ""
 
-#: ../interfaces.py:41
+#: collective/fingerpointing/interfaces.py:45
 msgid "Audit Workflow Transitions?"
 msgstr "Auditar as transições do workflow?"
 
-#: ../browser/logview.pt:34
+#: collective/fingerpointing/browser/logview.pt:102
+msgid "Details"
+msgstr "Detalhes"
+
+#: collective/fingerpointing/browser/logview.pt:40
 msgid "Enter a search term"
 msgstr "Informe um texto para busca"
 
-#: ../controlpanel.py:11
-#: ../profiles.zcml:15
-#: ../profiles/default/controlpanel.xml
+#: collective/fingerpointing/controlpanel.py:10
+#: collective/fingerpointing/profiles.zcml:16
+#: collective/fingerpointing/profiles/default/controlpanel.xml
 msgid "Finger Pointing"
 msgstr "Finger Pointing"
 
-#: ../interfaces.py:63
+#: collective/fingerpointing/browser/logview.pt:96
+msgid "IP address"
+msgstr "Endereço IP"
+
+#: collective/fingerpointing/interfaces.py:70
 msgid "If plone.app.iterate is installed, log events like content editing checkouts and checkins."
 msgstr "Se o plone.app.iterate está instalado, registra eventos como checkouts e checkins."
 
-#: ../profiles.zcml:15
+#: collective/fingerpointing/profiles.zcml:16
 msgid "Keep track of different events and write them down to an audit log."
 msgstr "Mantenha um registro de diferentes eventos em um log."
 
-#: ../interfaces.py:48
+#: collective/fingerpointing/browser/logview.pt:90
+msgid "Level"
+msgstr "Nível"
+
+#: collective/fingerpointing/interfaces.py:53
 msgid "Log Generic Setup profile imports; this is useful to audit add-on installs/uninstalls."
 msgstr "Registra eventos de importação de perfis de configuração; isso é útil para auditar instalação e desinstalação de complementos."
 
-#: ../interfaces.py:19
-msgid "Log authentication events like users logging in and loggin out, failed logins, password changes and group membership changes."
+#: collective/fingerpointing/interfaces.py:17
+msgid "Log authentication events like users logging in and logging out, failed logins, password changes and group membership changes."
 msgstr ""
 
-#: ../interfaces.py:27
+#: collective/fingerpointing/interfaces.py:27
 msgid "Log changes to the global roles of users and groups, and to local roles on content (sharing)."
 msgstr ""
 
-#: ../interfaces.py:35
+#: collective/fingerpointing/interfaces.py:37
 msgid "Log content type life cycle events like object creation, modification and removal."
 msgstr "Registra eventos como criação, modificação e remoção de objetos."
 
-#: ../interfaces.py:57
+#: collective/fingerpointing/interfaces.py:63
 msgid "Log registry events like records being modified."
 msgstr "Registra eventos como mudanças na configuração."
 
-#: ../interfaces.py:42
+#: collective/fingerpointing/interfaces.py:46
 msgid "Log workflow transitions like object publishing."
 msgstr "Registra eventos como publicação de objetos."
 
-#: ../browser/logview.pt:97
+#: collective/fingerpointing/browser/logview.pt:131
 msgid "No audit log file specified; audit log view is disabled."
 msgstr "Não se especificou um arquivo de log; o log de auditoria está desabilitado."
 
-#: ../controlpanel.py:12
+#: collective/fingerpointing/browser/logview.pt:123
+msgid "No events found."
+msgstr "Nenhum evento encontrado."
+
+#: collective/fingerpointing/controlpanel.py:11
 msgid "Settings for the collective.fingerpointing package"
 msgstr "Configuração do collective.fingerpointing"
 
-#: ../browser/logview.pt:72
+#: collective/fingerpointing/browser/logview.pt:48
 msgid "Size"
 msgstr "Tamanho"
 
-#: ../profiles.zcml:24
+#: collective/fingerpointing/browser/logview.pt:87
+msgid "Time"
+msgstr "Hora"
+
+#: collective/fingerpointing/profiles.zcml:25
 msgid "Uninstall collective.fingerpointing."
 msgstr "Desinstalar collective.fingerpointing."
 
-#: ../profiles/default/actions.xml
+#: collective/fingerpointing/browser/logview.pt:93
+msgid "User"
+msgstr "Usuário"
+
+#: collective/fingerpointing/profiles/default/actions.xml
 msgid "View Audit Log"
 msgstr "Ver o log de auditoria"
 
-#: ../browser/logview.pt:46
+#: collective/fingerpointing/browser/logview.pt:69
 msgid "clear"
 msgstr "apagar"
 
-#: ../profiles.zcml:24
+#: collective/fingerpointing/profiles.zcml:25
 msgid "collective.fingerpointing: uninstall"
 msgstr "collective.fingerpointing: uninstall"
 
-#: ../browser/logview.pt:42
+#: collective/fingerpointing/browser/logview.pt:64
 msgid "filter"
 msgstr "filtrar"
-
-#: ../browser/logview.pt:56
-msgid "first"
-msgstr "primeiro"
-
-#: ../browser/logview.pt:67
-msgid "next"
-msgstr "seguinte"
-
-#: ../browser/logview.pt:61
-msgid "previous"
-msgstr "anterior"
