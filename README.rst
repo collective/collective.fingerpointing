@@ -18,7 +18,7 @@ It records the security-relevant events of a site:
 
 - who logged in or out, and which logins failed;
 - who changed passwords, user properties, group memberships, and global or local roles;
-- who created, modified, removed, published, checked out or checked in content;
+- who created, modified, moved, removed, published, checked out or checked in content;
 - who changed the configuration of the site (registry records, add-on installs).
 
 Every event records the user, the IP address and what has changed, as plain text or as JSON.
@@ -228,6 +228,8 @@ Audit Role Assignments
     - ``local roles inheritance``: inheritance of local roles switched on or off
 Audit Content Type Life Cycle
     - ``create``, ``modify``, ``remove``: content created, modified or removed
+    - ``move``, ``rename``: content moved to another folder or renamed, with its old path.
+      For a folder, only the folder itself is logged, not its contents.
 Audit Workflow Transitions
     - ``workflow transition``: workflow transition, like publishing
 Audit Profile Imports

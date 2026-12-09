@@ -44,6 +44,11 @@ New features:
   With older versions, log a warning at startup to pin Products.PluggableAuthService to 4.3 or newer.
   [jladage]
 
+- Log moving and renaming content, with the old path.
+  Before, only the changes to the folders were logged.
+  Fixes `#94 <https://github.com/collective/collective.fingerpointing/issues/94>`_.
+  [jladage]
+
 - Add ``log_info.audit(user, ip, action, details)`` to log audit events with structured details from other packages.
   Calling ``log_info(message)`` still works.
   [jladage]

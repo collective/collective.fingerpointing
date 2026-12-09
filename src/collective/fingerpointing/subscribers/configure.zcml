@@ -82,9 +82,10 @@
       />
 
   <!-- Dexterity -->
+  <!-- IObjectMovedEvent includes IObjectAddedEvent and IObjectRemovedEvent -->
   <subscriber
       for="plone.dexterity.interfaces.IDexterityContent
-           zope.lifecycleevent.IObjectAddedEvent"
+           zope.lifecycleevent.IObjectMovedEvent"
       handler=".lifecycle_logger"
       zcml:condition="installed plone.app.dexterity"
       />
@@ -92,13 +93,6 @@
   <subscriber
       for="plone.dexterity.interfaces.IDexterityContent
            zope.lifecycleevent.IObjectModifiedEvent"
-      handler=".lifecycle_logger"
-      zcml:condition="installed plone.app.dexterity"
-      />
-
-  <subscriber
-      for="plone.dexterity.interfaces.IDexterityContent
-           zope.lifecycleevent.IObjectRemovedEvent"
       handler=".lifecycle_logger"
       zcml:condition="installed plone.app.dexterity"
       />
