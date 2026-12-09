@@ -57,6 +57,20 @@ class GenericSetupSubscribersTestCase(unittest.TestCase):
             self.qi.uninstall_product(ADD_ON)
             log.check(*expected)
 
+    def test_own_uninstall_is_always_logged(self):
+        name = IFingerPointingSettings.__identifier__ + ".audit_profile_imports"
+        api.portal.set_registry_record(name, False)
+        with LogCapture("collective.fingerpointing", level=INFO) as log:
+            self.qi.uninstall_product(PROJECTNAME)
+            log.check(
+                (
+                    "collective.fingerpointing",
+                    "INFO",
+                    "user=test_user_1_ ip=None action=profile imported "
+                    "id=collective.fingerpointing:uninstall version=-",
+                )
+            )
+
     def test_susbcriber_ignored_when_package_not_installed(self):
         # events should not raise errors if package is not installed
         self.qi.uninstall_product(PROJECTNAME)

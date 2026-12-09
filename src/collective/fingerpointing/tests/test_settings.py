@@ -53,8 +53,9 @@ class SettingsTestCase(unittest.TestCase):
             log.check()
 
     def test_audit_registry_disabled(self):
+        _disable("audit_registry")
         with LogCapture("collective.fingerpointing", level=INFO) as log:
-            _disable("audit_pas")
+            api.portal.set_registry_record("plone.site_title", "Not audited")
             log.check()
 
     def test_audit_iterate_disabled(self):
@@ -69,9 +70,7 @@ class SettingsTestCase(unittest.TestCase):
         _disable("audit_profile_imports")
         setup_tool = api.portal.get_tool("portal_setup")
         with LogCapture("collective.fingerpointing", level=INFO) as log:
-            setup_tool.runAllImportStepsFromProfile(
-                "profile-collective.fingerpointing:default"
-            )
+            setup_tool.runAllImportStepsFromProfile("profile-plone.session:default")
             log.check()
 
     def test_audit_profile_imports_enabled(self):

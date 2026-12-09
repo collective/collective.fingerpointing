@@ -1,3 +1,4 @@
+from collective.fingerpointing.interfaces import IFingerPointingSettings
 from collective.fingerpointing.testing import INTEGRATION_TESTING
 from collective.fingerpointing.testing import UninstallMixin
 from logging import INFO
@@ -47,6 +48,23 @@ class RegistrySubscribersTestCase(unittest.TestCase, UninstallMixin):
                     "user=test_user_1_ ip=None action=modify object=<Record collective.fingerpointing.new_field> value=Descrição",
                 ),  # noqa: E501
             )
+
+    def test_own_settings_are_always_logged(self):
+        prefix = IFingerPointingSettings.__identifier__
+        message = "user=test_user_1_ ip=None action=modify object=<Record {}> value={}"
+        with LogCapture("collective.fingerpointing", level=INFO) as log:
+            api.portal.set_registry_record(prefix + ".audit_registry", False)
+            api.portal.set_registry_record("plone.site_title", "Not audited")
+            api.portal.set_registry_record(prefix + ".audit_pas", False)
+            api.portal.set_registry_record(prefix + ".audit_registry", True)
+        self.assertEqual(
+            [record.getMessage() for record in log.records],
+            [
+                message.format(prefix + ".audit_registry", False),
+                message.format(prefix + ".audit_pas", False),
+                message.format(prefix + ".audit_registry", True),
+            ],
+        )
 
     def test_susbcriber_ignored_when_package_not_installed(self):
         # registry events should not raise errors

@@ -62,6 +62,15 @@ New features:
 
 Bug fixes:
 
+- Always log changes to the settings of Finger Pointing, also when the registry audit is off.
+  Before, logging could be switched off without a trace.
+  Fixes `#122 <https://github.com/collective/collective.fingerpointing/issues/122>`_.
+  [jladage]
+
+- Always log uninstalling Finger Pointing.
+  Fixes `#123 <https://github.com/collective/collective.fingerpointing/issues/123>`_.
+  [jladage]
+
 - Show rotated files in the right order in the audit log view, newest first.
   Fixes `#118 <https://github.com/collective/collective.fingerpointing/issues/118>`_.
   [jladage]

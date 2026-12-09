@@ -90,7 +90,7 @@ These are the points that concern a website:
     * - \(f) changes to critical configuration
       - Settings in the registry, which most control panels use, and add-ons installed or uninstalled
     * - \(k) activation, stopping and pausing of logs
-      - Switching a group of events on or off, except switching off "Audit Registry" itself
+      - Switching a group of events on or off in the control panel, and uninstalling Finger Pointing. These are always logged
 
 Network traffic, system resources, physical access and the like have to be logged elsewhere.
 
@@ -119,8 +119,8 @@ Good events to set an alert on:
 
 - many ``login failed`` events for one login name or from one IP address;
 - ``roles change`` events that give someone the role Manager or Site Administrator;
-- ``modify`` events for records with ``IFingerPointingSettings`` in their name: someone changes what is logged.
-  Switching off "Audit Registry" itself is not logged, so also watch for ``modify`` events that stop coming in;
+- ``modify`` events for records with ``IFingerPointingSettings`` in their name: someone changes what is logged;
+- ``profile imported`` with the id ``collective.fingerpointing:uninstall``: someone stops the logging;
 - no events at all for an unusually long time.
 
 Personal data
@@ -298,9 +298,11 @@ Audit Content Type Life Cycle
 Audit Workflow Transitions
     - ``workflow transition``: workflow transition, like publishing
 Audit Profile Imports
-    - ``profile imported``: Generic Setup profile imported, like add-on installs and uninstalls
+    - ``profile imported``: Generic Setup profile imported, like add-on installs and uninstalls.
+      Uninstalling Finger Pointing itself is always logged, also when this group is switched off.
 Audit Registry
-    - ``modify``: registry record modified, like settings in control panels
+    - ``modify``: registry record modified, like settings in control panels.
+      Changes to the settings of Finger Pointing are always logged, also when this group is switched off.
 Audit Iterate
     - ``checkout``, ``checkin``, ``cancel checkout``: working copies of plone.app.iterate
 
