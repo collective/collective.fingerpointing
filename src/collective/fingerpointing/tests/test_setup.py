@@ -40,7 +40,14 @@ class InstallTestCase(unittest.TestCase):
         permission = "collective.fingerpointing: Setup"
         roles = self.portal.rolesOfPermission(permission)
         roles = [r["name"] for r in roles if r["selected"]]
-        expected = ["Manager", "Site Administrator"]
+        expected = ["Manager"]
+        self.assertListEqual(roles, expected)
+
+    def test_view_personal_data_permission(self):
+        permission = "collective.fingerpointing: View Personal Data"
+        roles = self.portal.rolesOfPermission(permission)
+        roles = [r["name"] for r in roles if r["selected"]]
+        expected = ["Manager"]
         self.assertListEqual(roles, expected)
 
     def test_show_log_permission(self):

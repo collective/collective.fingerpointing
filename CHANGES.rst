@@ -9,6 +9,16 @@ Breaking changes:
 - Drop support for Python 3.10, which is end of life.
   [jladage]
 
+- Only Managers have the permission ``collective.fingerpointing: Setup`` by default, so a Site Administrator can no longer switch off the auditing of their own actions.
+  The upgrade step takes it away from Site Administrator on existing sites, and leaves other roles alone.
+  Give it back with a ``rolemap.xml`` in your own add-on, or on the Security tab in the ZMI, if your Site Administrators need it.
+  [jladage] (#121)
+
+- Site Administrators still view the audit log, but without personal data: user names are hidden and IP addresses are shortened.
+  The new permission ``collective.fingerpointing: View Personal Data``, for Manager by default, shows them in full.
+  A new setting in the control panel, off by default, shows them in full to Site Administrators.
+  [jladage] (#121)
+
 - Newlines in logged values are escaped in the text format, so user input like a login name cannot forge audit log lines.
   This changes how multi-line registry values are logged.
   [jladage]
@@ -61,6 +71,14 @@ New features:
   [jladage]
 
 Bug fixes:
+
+- The registry audit logs only the name of a changed record, not its new value, which could be a password like ``plone.smtp_pass``, an API key or personal data.
+  The value is still logged for the settings of Finger Pointing itself, to show whether logging was switched on or off.
+  Fixes `#125 <https://github.com/collective/collective.fingerpointing/issues/125>`_.
+  [jladage]
+
+- Complete the German, Spanish, French, Brazilian Portuguese and Chinese translations.
+  [jladage]
 
 - Always log changes to the settings of Finger Pointing, also when the registry audit is off.
   Before, logging could be switched off without a trace.

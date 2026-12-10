@@ -223,3 +223,70 @@ class ParseAuditLogLineTestCase(unittest.TestCase):
     def test_other_lines(self):
         for line in ("", "second line of an old event", "{broken"):
             self.assertEqual(self.parse(line), ("", "", "", "", "", line))
+
+
+class AnonymizeTestCase(unittest.TestCase):
+
+    def test_shorten_ip(self):
+        from collective.fingerpointing.utils import shorten_ip
+
+        self.assertEqual(shorten_ip("203.0.113.5"), "203.0.0.0")
+        self.assertEqual(shorten_ip("2001:db8:abcd:12::1"), "2001:db8:abcd::")
+        self.assertEqual(shorten_ip("203.0.113.5, 10.0.0.1"), "203.0.0.0, 10.0.0.0")
+        self.assertEqual(shorten_ip("unknown"), "[hidden]")
+        for value in ("", "-", "None"):
+            self.assertEqual(shorten_ip(value), value)
+
+    def _parse(self, message):
+        from collective.fingerpointing.utils import parse_audit_log_line
+
+        line = "2026-12-10 12:00:00,000 - INFO - " + message
+        return parse_audit_log_line(line, anonymize=True)
+
+    def test_anonymize_text_format(self):
+        event = self._parse(
+            "user=jane ip=203.0.113.5 action=add to group principal=bob group=Editors"
+        )
+        self.assertEqual(event["user"], "[hidden]")
+        self.assertEqual(event["ip"], "203.0.0.0")
+        self.assertEqual(event["action"], "add to group")
+        self.assertEqual(event["details"], "principal=[hidden] group=Editors")
+
+    def test_anonymize_keeps_anonymous_user(self):
+        event = self._parse("user=- ip=- action=login failed login=jane")
+        self.assertEqual(event["user"], "-")
+        self.assertEqual(event["ip"], "-")
+
+    def test_anonymize_typed_login_to_the_end(self):
+        # a login name is typed by the user and can look like more details
+        event = self._parse("user=- ip=- action=login failed login=jane doe x=secret")
+        self.assertEqual(event["details"], "login=[hidden]")
+
+    def test_anonymize_removed_user(self):
+        event = self._parse("user=admin ip=- action=remove user=bob")
+        self.assertEqual(event["details"], "user=[hidden]")
+
+    def test_anonymize_keeps_lines_that_are_no_events(self):
+        event = self._parse("principal=bob is not an audit event")
+        self.assertEqual(event["details"], "principal=bob is not an audit event")
+
+    def test_anonymize_json_format(self):
+        from collective.fingerpointing.utils import parse_audit_log_line
+
+        import json
+
+        line = json.dumps(
+            {
+                "timestamp": "2026-12-10T12:00:00Z",
+                "level": "INFO",
+                "action": "roles change",
+                "user": "jane",
+                "ip": "2001:db8:abcd:12::1",
+                "details": {"principal": "bob", "roles": ["Editor"]},
+            }
+        )
+        event = parse_audit_log_line(line, anonymize=True)
+        self.assertEqual(event["user"], "[hidden]")
+        self.assertEqual(event["ip"], "2001:db8:abcd::")
+        self.assertEqual(event["details"], "principal=[hidden] roles=Editor")
+        self.assertEqual(parse_audit_log_line(line)["user"], "jane")

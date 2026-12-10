@@ -28,7 +28,7 @@ class RegistrySubscribersTestCase(unittest.TestCase, UninstallMixin):
                 (
                     "collective.fingerpointing",
                     "INFO",
-                    "user=test_user_1_ ip=None action=modify object=<Record plone.site_title> value=Audited",
+                    "user=test_user_1_ ip=None action=modify object=<Record plone.site_title>",
                 ),  # noqa: E501
             )
 
@@ -45,9 +45,18 @@ class RegistrySubscribersTestCase(unittest.TestCase, UninstallMixin):
                 (
                     "collective.fingerpointing",
                     "INFO",
-                    "user=test_user_1_ ip=None action=modify object=<Record collective.fingerpointing.new_field> value=Descrição",
+                    "user=test_user_1_ ip=None action=modify object=<Record collective.fingerpointing.new_field>",
                 ),  # noqa: E501
             )
+
+    def test_password_is_not_logged(self):
+        with LogCapture("collective.fingerpointing", level=INFO) as log:
+            api.portal.set_registry_record("plone.smtp_pass", "s3cret")
+        messages = [record.getMessage() for record in log.records]
+        self.assertEqual(
+            messages,
+            ["user=test_user_1_ ip=None action=modify object=<Record plone.smtp_pass>"],
+        )
 
     def test_own_settings_are_always_logged(self):
         prefix = IFingerPointingSettings.__identifier__

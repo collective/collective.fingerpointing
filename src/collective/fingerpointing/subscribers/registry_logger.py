@@ -12,6 +12,10 @@ def registry_logger(event):
 
     Changes to our own settings are always logged: otherwise logging could
     be switched off without a trace.
+
+    Only the name of the record is logged, not its value: a value can be a
+    password, an API key or personal data. Our own settings are on/off
+    switches; their value shows whether logging was started or stopped.
     """
     own_setting = event.record.__name__.startswith(SETTINGS_PREFIX)
     if not own_setting and not audit_enabled("audit_registry"):
@@ -21,10 +25,9 @@ def registry_logger(event):
 
     if IRecordModifiedEvent.providedBy(event):
         action = "modify"
-        details = [
-            ("object", event.record),
-            ("value", event.record.value),
-        ]
+        details = [("object", event.record)]
+        if own_setting:
+            details.append(("value", event.record.value))
     else:  # should never happen
         action = "-"
         details = [("object", event.record)]

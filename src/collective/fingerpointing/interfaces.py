@@ -75,6 +75,17 @@ class IFingerPointingSettings(Interface):
         required=False,
     )
 
+    site_administrators_see_personal_data = Bool(
+        title=_("Allow Site Administrators to see IP addresses and user names?"),
+        description=_(
+            "In the audit log view, Site Administrators see user names hidden "
+            "and IP addresses shortened, because they are personal data. "
+            "Switch this on if your Site Administrators need them in full."
+        ),
+        default=False,
+        required=False,
+    )
+
 
 class IPrincipalRolesModifiedEvent(Interface):
     """The global roles of a user or group have been changed.

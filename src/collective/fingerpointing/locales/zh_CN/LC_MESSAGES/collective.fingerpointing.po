@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: collective.fingerpointing\n"
-"POT-Creation-Date: 2026-12-07 15:28+0000\n"
+"POT-Creation-Date: 2026-12-10 18:36+0000\n"
 "PO-Revision-Date: 2016-08-08 8:58+0800\n"
 "Last-Translator: Jian Aijun <jianaijun@gmail.com>\n"
 "Language-Team: Plone i18n <plone-i18n@lists.sf.net>\n"
@@ -14,9 +14,13 @@ msgstr ""
 "Preferred-Encodings: utf-8 latin1\n"
 "Domain: DOMAIN\n"
 
-#: collective/fingerpointing/browser/logview.pt:99
+#: collective/fingerpointing/browser/logview.pt:107
 msgid "Action"
 msgstr "操作"
+
+#: collective/fingerpointing/interfaces.py:79
+msgid "Allow Site Administrators to see IP addresses and user names?"
+msgstr "允许站点管理员查看 IP 地址和用户名"
 
 #: collective/fingerpointing/interfaces.py:16
 msgid "Audit Authentication Service?"
@@ -44,13 +48,13 @@ msgstr "审核注册表"
 
 #: collective/fingerpointing/interfaces.py:26
 msgid "Audit Role Assignments?"
-msgstr ""
+msgstr "审核角色分配"
 
 #: collective/fingerpointing/interfaces.py:45
 msgid "Audit Workflow Transitions?"
 msgstr "审核工作流转换"
 
-#: collective/fingerpointing/browser/logview.pt:102
+#: collective/fingerpointing/browser/logview.pt:110
 msgid "Details"
 msgstr "详情"
 
@@ -64,7 +68,7 @@ msgstr "输入搜索词"
 msgid "Finger Pointing"
 msgstr "Finger Pointing"
 
-#: collective/fingerpointing/browser/logview.pt:96
+#: collective/fingerpointing/browser/logview.pt:104
 msgid "IP address"
 msgstr "IP 地址"
 
@@ -72,11 +76,15 @@ msgstr "IP 地址"
 msgid "If plone.app.iterate is installed, log events like content editing checkouts and checkins."
 msgstr "如果安装了 plone.app.iterate，记录事件，例如内容编辑检入和检出。"
 
+#: collective/fingerpointing/interfaces.py:80
+msgid "In the audit log view, Site Administrators see user names hidden and IP addresses shortened, because they are personal data. Switch this on if your Site Administrators need them in full."
+msgstr "在审核日志视图中，站点管理员看到的用户名被隐藏，IP 地址被缩短，因为它们属于个人数据。如果您的站点管理员需要完整信息，请开启此选项。"
+
 #: collective/fingerpointing/profiles.zcml:16
 msgid "Keep track of different events and write them down to an audit log."
 msgstr "跟踪不同的事件并将其写入审核日志。"
 
-#: collective/fingerpointing/browser/logview.pt:90
+#: collective/fingerpointing/browser/logview.pt:98
 msgid "Level"
 msgstr "级别"
 
@@ -86,11 +94,11 @@ msgstr "记录Generic Setup配置文件导入，有助于审核附加组件安�
 
 #: collective/fingerpointing/interfaces.py:17
 msgid "Log authentication events like users logging in and logging out, failed logins, password changes and group membership changes."
-msgstr ""
+msgstr "记录认证事件，例如用户登录和注销、登录失败、密码更改以及群组成员变更。"
 
 #: collective/fingerpointing/interfaces.py:27
 msgid "Log changes to the global roles of users and groups, and to local roles on content (sharing)."
-msgstr ""
+msgstr "记录用户和群组全局角色的变更，以及内容上本地角色的变更（共享）。"
 
 #: collective/fingerpointing/interfaces.py:37
 msgid "Log content type life cycle events like object creation, modification and removal."
@@ -104,11 +112,11 @@ msgstr "记录注册表事件，例如修改记录。"
 msgid "Log workflow transitions like object publishing."
 msgstr "记录工作流转换，例如对象发布。"
 
-#: collective/fingerpointing/browser/logview.pt:131
+#: collective/fingerpointing/browser/logview.pt:139
 msgid "No audit log file specified; audit log view is disabled."
 msgstr "未指定审核日志文件，审核日志视图已禁用。"
 
-#: collective/fingerpointing/browser/logview.pt:123
+#: collective/fingerpointing/browser/logview.pt:131
 msgid "No events found."
 msgstr "未找到事件。"
 
@@ -120,7 +128,7 @@ msgstr "fingerpointing 设置"
 msgid "Size"
 msgstr "大小"
 
-#: collective/fingerpointing/browser/logview.pt:87
+#: collective/fingerpointing/browser/logview.pt:95
 msgid "Time"
 msgstr "时间"
 
@@ -128,15 +136,19 @@ msgstr "时间"
 msgid "Uninstall collective.fingerpointing."
 msgstr "Uninstall collective.fingerpointing."
 
-#: collective/fingerpointing/browser/logview.pt:93
+#: collective/fingerpointing/browser/logview.pt:101
 msgid "User"
 msgstr "用户"
+
+#: collective/fingerpointing/browser/logview.pt:78
+msgid "User names are hidden and IP addresses are shortened, because they are personal data."
+msgstr "用户名已隐藏，IP 地址已缩短，因为它们属于个人数据。"
 
 #: collective/fingerpointing/profiles/default/actions.xml
 msgid "View Audit Log"
 msgstr "查看审核日志"
 
-#: collective/fingerpointing/browser/logview.pt:69
+#: collective/fingerpointing/browser/logview.pt:70
 msgid "clear"
 msgstr "清除"
 
@@ -144,6 +156,6 @@ msgstr "清除"
 msgid "collective.fingerpointing: uninstall"
 msgstr "collective.fingerpointing: uninstall"
 
-#: collective/fingerpointing/browser/logview.pt:64
+#: collective/fingerpointing/browser/logview.pt:65
 msgid "filter"
 msgstr "筛选"

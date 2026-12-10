@@ -5,13 +5,17 @@
                 name="collective.fingerpointing: Setup"
     >
       <role name="Manager" />
-      <role name="Site Administrator" />
     </permission>
     <permission acquire="False"
                 name="collective.fingerpointing: View Audit Log"
     >
       <role name="Manager" />
       <role name="Site Administrator" />
+    </permission>
+    <permission acquire="False"
+                name="collective.fingerpointing: View Personal Data"
+    >
+      <role name="Manager" />
     </permission>
   </permissions>
 </rolemap>
