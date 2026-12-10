@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-12-07 15:28+0000\n"
+"POT-Creation-Date: 2026-12-10 18:36+0000\n"
 "PO-Revision-Date: 2016-03-17 21:47+0100\n"
 "Last-Translator: Harald Friessnegger <harald@webmeisterei.com>\n"
 "Language-Team: German <kde-i18n-de@kde.org>\n"
@@ -18,9 +18,13 @@ msgstr ""
 "Language: de\n"
 "X-Generator: Lokalize 2.0\n"
 
-#: collective/fingerpointing/browser/logview.pt:99
+#: collective/fingerpointing/browser/logview.pt:107
 msgid "Action"
 msgstr "Aktion"
+
+#: collective/fingerpointing/interfaces.py:79
+msgid "Allow Site Administrators to see IP addresses and user names?"
+msgstr "Website-Administratoren IP-Adressen und Benutzernamen anzeigen?"
 
 #: collective/fingerpointing/interfaces.py:16
 msgid "Audit Authentication Service?"
@@ -40,7 +44,7 @@ msgstr "Aktionsprotokoll"
 
 #: collective/fingerpointing/interfaces.py:52
 msgid "Audit Profile Imports?"
-msgstr ""
+msgstr "Profil-Importe auditieren?"
 
 #: collective/fingerpointing/interfaces.py:62
 msgid "Audit Registry?"
@@ -48,13 +52,13 @@ msgstr "Konfigurationseinträge auditieren?"
 
 #: collective/fingerpointing/interfaces.py:26
 msgid "Audit Role Assignments?"
-msgstr ""
+msgstr "Rollenzuweisungen auditieren?"
 
 #: collective/fingerpointing/interfaces.py:45
 msgid "Audit Workflow Transitions?"
 msgstr "Arbeitsablauf Aktionen auditieren?"
 
-#: collective/fingerpointing/browser/logview.pt:102
+#: collective/fingerpointing/browser/logview.pt:110
 msgid "Details"
 msgstr "Details"
 
@@ -68,7 +72,7 @@ msgstr "Suchbegriff eingeben"
 msgid "Finger Pointing"
 msgstr "Finger Pointing"
 
-#: collective/fingerpointing/browser/logview.pt:96
+#: collective/fingerpointing/browser/logview.pt:104
 msgid "IP address"
 msgstr "IP-Adresse"
 
@@ -76,25 +80,29 @@ msgstr "IP-Adresse"
 msgid "If plone.app.iterate is installed, log events like content editing checkouts and checkins."
 msgstr "Wenn Arbeitskopien (plone.app.iterate) aktiviert sind, dann protokolliere Bearbeitungsereignisse wie Checkouts und Checkins."
 
+#: collective/fingerpointing/interfaces.py:80
+msgid "In the audit log view, Site Administrators see user names hidden and IP addresses shortened, because they are personal data. Switch this on if your Site Administrators need them in full."
+msgstr "Im Aktionsprotokoll sehen Website-Administratoren Benutzernamen verborgen und IP-Adressen gekürzt, da es sich um personenbezogene Daten handelt. Aktivieren Sie dies, wenn Ihre Website-Administratoren sie vollständig benötigen."
+
 #: collective/fingerpointing/profiles.zcml:16
 msgid "Keep track of different events and write them down to an audit log."
 msgstr "Protokolliert relevante Ereignisse in einem Aktionsprotkoll (audit.log)"
 
-#: collective/fingerpointing/browser/logview.pt:90
+#: collective/fingerpointing/browser/logview.pt:98
 msgid "Level"
 msgstr "Stufe"
 
 #: collective/fingerpointing/interfaces.py:53
 msgid "Log Generic Setup profile imports; this is useful to audit add-on installs/uninstalls."
-msgstr ""
+msgstr "Protokolliert Generic-Setup-Profilimporte; nützlich, um das Installieren und Deinstallieren von Add-ons zu auditieren."
 
 #: collective/fingerpointing/interfaces.py:17
 msgid "Log authentication events like users logging in and logging out, failed logins, password changes and group membership changes."
-msgstr ""
+msgstr "Protokolliert Authentifizierungsereignisse wie An- und Abmeldungen, fehlgeschlagene Anmeldungen, Passwortänderungen und Änderungen der Gruppenmitgliedschaft."
 
 #: collective/fingerpointing/interfaces.py:27
 msgid "Log changes to the global roles of users and groups, and to local roles on content (sharing)."
-msgstr ""
+msgstr "Protokolliert Änderungen der globalen Rollen von Benutzern und Gruppen sowie der lokalen Rollen an Inhalten (Freigabe)."
 
 #: collective/fingerpointing/interfaces.py:37
 msgid "Log content type life cycle events like object creation, modification and removal."
@@ -108,11 +116,11 @@ msgstr "Protokolliert Änderungen der Konfigurationseinträge (Registry)."
 msgid "Log workflow transitions like object publishing."
 msgstr "Protokolliert Arbeitsablauf Übergänge, wie z.B. das Veröffentlichen von Inhalten."
 
-#: collective/fingerpointing/browser/logview.pt:131
+#: collective/fingerpointing/browser/logview.pt:139
 msgid "No audit log file specified; audit log view is disabled."
 msgstr "Keine Protokoll-Datei angegeben, die Aktionsprotokoll Ansicht ist deaktiviert."
 
-#: collective/fingerpointing/browser/logview.pt:123
+#: collective/fingerpointing/browser/logview.pt:131
 msgid "No events found."
 msgstr "Keine Ereignisse gefunden."
 
@@ -122,9 +130,9 @@ msgstr "Einstellungen für die Erweiterung collective.fingerpointing"
 
 #: collective/fingerpointing/browser/logview.pt:48
 msgid "Size"
-msgstr ""
+msgstr "Anzahl"
 
-#: collective/fingerpointing/browser/logview.pt:87
+#: collective/fingerpointing/browser/logview.pt:95
 msgid "Time"
 msgstr "Zeit"
 
@@ -132,15 +140,19 @@ msgstr "Zeit"
 msgid "Uninstall collective.fingerpointing."
 msgstr "collective.fingerpointing deinstallieren."
 
-#: collective/fingerpointing/browser/logview.pt:93
+#: collective/fingerpointing/browser/logview.pt:101
 msgid "User"
 msgstr "Benutzer"
+
+#: collective/fingerpointing/browser/logview.pt:78
+msgid "User names are hidden and IP addresses are shortened, because they are personal data."
+msgstr "Benutzernamen sind verborgen und IP-Adressen gekürzt, da es sich um personenbezogene Daten handelt."
 
 #: collective/fingerpointing/profiles/default/actions.xml
 msgid "View Audit Log"
 msgstr "Aktionsprotokoll anzeigen"
 
-#: collective/fingerpointing/browser/logview.pt:69
+#: collective/fingerpointing/browser/logview.pt:70
 msgid "clear"
 msgstr "Zurücksetzen"
 
@@ -148,6 +160,6 @@ msgstr "Zurücksetzen"
 msgid "collective.fingerpointing: uninstall"
 msgstr "collective.fingerpointing: Deinstallation"
 
-#: collective/fingerpointing/browser/logview.pt:64
+#: collective/fingerpointing/browser/logview.pt:65
 msgid "filter"
 msgstr "Filtern"

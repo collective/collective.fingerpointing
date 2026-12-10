@@ -1,4 +1,5 @@
 from AccessControl import getSecurityManager
+from collective.fingerpointing.interfaces import IPasswordResetRequestedEvent
 from collective.fingerpointing.logger import log_info
 from collective.fingerpointing.utils import audit_enabled
 from collective.fingerpointing.utils import get_request_information
@@ -71,6 +72,9 @@ def pas_logger(event):
         # never log event.password
         action = "password change"
         details = [("principal", principal_id(event.principal))]
+    elif IPasswordResetRequestedEvent.providedBy(event):
+        action = "password reset request"
+        details = [("principal", event.principal_id)]
     elif IPropertiesUpdatedEvent.providedBy(event):
         names = set(event.properties or ()) - LOGIN_PROPERTIES
         if not names:

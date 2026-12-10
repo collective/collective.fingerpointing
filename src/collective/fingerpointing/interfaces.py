@@ -75,6 +75,27 @@ class IFingerPointingSettings(Interface):
         required=False,
     )
 
+    site_administrators_see_personal_data = Bool(
+        title=_("Allow Site Administrators to see IP addresses and user names?"),
+        description=_(
+            "In the audit log view, Site Administrators see user names hidden "
+            "and IP addresses shortened, because they are personal data. "
+            "Switch this on if your Site Administrators need them in full."
+        ),
+        default=False,
+        required=False,
+    )
+
+
+class IPasswordResetRequestedEvent(Interface):
+    """A password reset was requested for a user, and a link to reset the
+    password was made, for instance to be mailed.
+
+    Plone does not notify this itself; it is fired by this package.
+    """
+
+    principal_id = Attribute("Id of the user")
+
 
 class IPrincipalRolesModifiedEvent(Interface):
     """The global roles of a user or group have been changed.

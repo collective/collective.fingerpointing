@@ -103,6 +103,7 @@ class LogViewTestCase(unittest.TestCase):
         self.assertGreater(html.rindex('<ul class="pagination">'), table)
 
     def test_render_escapes_values(self):
+        self._with_role("Manager")
         _fresh_audit_log("user=- ip=10.0.0.2 action=login failed login=<script>x")
         html = self.view()
         self.assertIn("login=&lt;script&gt;x", html)
@@ -116,6 +117,92 @@ class LogViewTestCase(unittest.TestCase):
         self.assertIn('name="query"', html)
         self.assertNotIn("audit log view is disabled", html)
         self.assertNotIn("section-byline", html)
+
+    def _with_role(self, role):
+        from plone.app.testing import setRoles
+        from plone.app.testing import TEST_USER_ID
+
+        setRoles(self.portal, TEST_USER_ID, [role])
+        self.view = api.content.get_view(
+            "fingerpointing-audit-log", self.portal, self.request
+        )
+
+    def _as_site_administrator(self):
+        self._with_role("Site Administrator")
+
+    def test_manager_sees_personal_data(self):
+        self._with_role("Manager")  # this logs a roles change: before the log
+        _fresh_audit_log("user=jane ip=203.0.113.5 action=login failed login=jane")
+        self.assertFalse(self.view.anonymize)
+        event = self.view.batch()[0]
+        self.assertEqual(event["user"], "jane")
+        self.assertEqual(event["ip"], "203.0.113.5")
+        self.assertEqual(event["details"], "login=jane")
+        self.assertNotIn("User names are hidden", self.view())
+
+    def test_site_administrator_sees_anonymized_events(self):
+        self._as_site_administrator()
+        _fresh_audit_log(
+            "user=jane ip=203.0.113.5 action=roles change principal=bob roles=Editor"
+        )
+        self.assertTrue(self.view.anonymize)
+        event = self.view.batch()[0]
+        self.assertEqual(event["user"], "[hidden]")
+        self.assertEqual(event["ip"], "203.0.0.0")
+        self.assertEqual(event["details"], "principal=[hidden] roles=Editor")
+        html = self.view()
+        self.assertIn("User names are hidden", html)
+        self.assertNotIn("jane", html)
+        self.assertNotIn("bob", html)
+
+    def test_site_administrator_sees_personal_data_when_allowed(self):
+        api.portal.set_registry_record(
+            "collective.fingerpointing.interfaces.IFingerPointingSettings"
+            ".site_administrators_see_personal_data",
+            True,
+        )
+        self._as_site_administrator()
+        _fresh_audit_log("user=jane ip=203.0.113.5 action=login")
+        self.assertFalse(self.view.anonymize)
+        event = self.view.batch()[0]
+        self.assertEqual(event["user"], "jane")
+        self.assertEqual(event["ip"], "203.0.113.5")
+
+    def test_setting_does_not_apply_to_other_roles(self):
+        api.portal.set_registry_record(
+            "collective.fingerpointing.interfaces.IFingerPointingSettings"
+            ".site_administrators_see_personal_data",
+            True,
+        )
+        self._with_role("Editor")
+        self.assertTrue(self.view.anonymize)
+
+    def test_site_administrator_cannot_search_hidden_values(self):
+        self._as_site_administrator()
+        _fresh_audit_log(
+            "user=jane ip=203.0.113.5 action=login",
+            "user=bob ip=198.51.100.7 action=logout",
+            "user=- ip=198.51.100.8 action=login failed login=jane",
+        )
+        for query in ("jane", "203.0.113.5", "198.51.100.7"):
+            self.request.form["query"] = query
+            self.assertEqual(self.view.batch().sequence_length, 0, query)
+        self.request.form["query"] = "198.51.0.0"
+        self.assertEqual(self._details(), ["login=[hidden]", ""])
+        self.request.form["query"] = "login"
+        self.assertEqual(self.view.batch().sequence_length, 2)
+
+    def test_site_administrator_search_pages(self):
+        self._as_site_administrator()
+        _fresh_audit_log(*(f"user=jane ip=- action=login n={n}" for n in range(5)))
+        self.request.form.update({"query": "login", "b_size": "2", "b_start": "2"})
+        self.assertEqual(self._details(), ["n=2", "n=1"])
+        batch = self.view.batch()
+        self.assertEqual(batch.sequence_length, 5)
+        self.assertEqual(batch.pagenumber, 2)
+        # beyond the last page: show the first
+        self.request.form["b_start"] = "10"
+        self.assertEqual(self._details(), ["n=4", "n=3"])
 
     def test_render_without_audit_log_file(self):
         from collective.fingerpointing.logger import log_info

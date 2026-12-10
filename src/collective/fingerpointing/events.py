@@ -2,9 +2,17 @@ from collective.fingerpointing.interfaces import (  # noqa: E501
     ILocalRolesInheritanceModifiedEvent,
 )
 from collective.fingerpointing.interfaces import ILocalRolesModifiedEvent
+from collective.fingerpointing.interfaces import IPasswordResetRequestedEvent
 from collective.fingerpointing.interfaces import IPrincipalRolesModifiedEvent
 from zope.interface import implementer
 from zope.interface.interfaces import ObjectEvent
+
+
+@implementer(IPasswordResetRequestedEvent)
+class PasswordResetRequestedEvent:
+
+    def __init__(self, principal_id):
+        self.principal_id = principal_id
 
 
 @implementer(IPrincipalRolesModifiedEvent)

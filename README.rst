@@ -84,7 +84,7 @@ These are the points that concern a website:
     * - \(c) access to systems and applications
       - Logins and logouts. Viewing pages is not logged: use the access log of your web server for that
     * - \(d) authentication-related events
-      - Logins, logouts, failed logins and password changes
+      - Logins, logouts, failed logins, password changes and password reset requests
     * - \(e) activities performed by administrative accounts
       - The same events as for any other user, with the user id of the administrator
     * - \(f) changes to critical configuration
@@ -129,14 +129,23 @@ Personal data
 The audit log contains personal data: user ids, login names and IP addresses.
 Only give access to people who need it, and do not keep the events longer than necessary.
 
-- The permission ``collective.fingerpointing: View Audit Log`` gives access to the audit log in Plone, and ``collective.fingerpointing: Setup`` to the settings.
-  By default, the roles Manager and Site Administrator have both.
+- Three permissions control access in Plone:
+
+  - ``collective.fingerpointing: View Audit Log``: view the audit log. By default for Manager and Site Administrator.
+  - ``collective.fingerpointing: View Personal Data``: see user names and full IP addresses in the audit log. By default for Manager only.
+    Without it, user names are hidden, also in the details of events, and IP addresses are shortened to their network: the last two parts of an IPv4 address and all but the first 48 bits of an IPv6 address are zeroed, so that the subnet of a department in an internal network is hidden too.
+    The search then only finds what is shown.
+    To show them in full to Site Administrators, switch on "Allow Site Administrators to see IP addresses and user names?" in the control panel.
+  - ``collective.fingerpointing: Setup``: change the settings. By default for Manager only, so that nobody else can switch off the auditing of their own actions.
+
   You can change that with a ``rolemap.xml`` in your own add-on, for instance to give access to a role for security officers.
+- Hiding user names in the audit log view does not hide all personal data.
+  Paths of content can contain a user name, like the folder of a member.
+  The log file, syslog and standard output always contain the full events.
 - For a failed login, the login name is logged as it was typed.
   Now and then somebody types a password there by mistake.
-- The registry audit logs the new value of every setting that is changed.
-  If your site stores secrets like API keys in the registry, they end up in the audit log.
-  Switch off "Audit Registry" if that is a problem.
+- The registry audit logs which setting was changed, not its new value: a value can be a password, an API key or personal data.
+  Only for the settings of Finger Pointing itself the value is logged, to show whether logging was switched on or off.
 
 What is not logged
 ------------------
@@ -285,7 +294,9 @@ Audit Authentication Service
     - ``create``: user or group created
     - ``remove``: user or group removed
     - ``add to group``, ``remove from group``: user added to or removed from a group
-    - ``password change``: password changed or reset
+    - ``password change``: a new password was set: in the personal preferences, by an administrator, or with a password reset link
+    - ``password reset request``: a password reset link was requested, through the Classic UI form, the ``@users`` endpoint (Volto) or the mail to a new user; the password has not changed yet.
+      The JSON format leaves out the URL of the password reset form, because it contains the reset token.
     - ``properties change``: user properties changed, like the email address
 Audit Role Assignments
     - ``roles change``: global roles of a user or group changed
@@ -301,8 +312,8 @@ Audit Profile Imports
     - ``profile imported``: Generic Setup profile imported, like add-on installs and uninstalls.
       Uninstalling Finger Pointing itself is always logged, also when this group is switched off.
 Audit Registry
-    - ``modify``: registry record modified, like settings in control panels.
-      Changes to the settings of Finger Pointing are always logged, also when this group is switched off.
+    - ``modify``: registry record modified, like settings in control panels; only the name of the record, not its value.
+      Changes to the settings of Finger Pointing are always logged, with their value, also when this group is switched off.
 Audit Iterate
     - ``checkout``, ``checkin``, ``cancel checkout``: working copies of plone.app.iterate
 

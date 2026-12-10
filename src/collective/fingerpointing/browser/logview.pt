@@ -75,6 +75,13 @@
             </div>
           </form>
 
+          <p class="discreet"
+             tal:condition="view/anonymize"
+             i18n:translate=""
+          >
+            User names are hidden and IP addresses are shortened, because they are personal data.
+          </p>
+
           <div metal:use-macro="context/batch_macros/macros/navigation"></div>
 
           <div class="table-responsive"

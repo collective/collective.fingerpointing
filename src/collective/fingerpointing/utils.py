@@ -7,6 +7,7 @@ from plone.api.exc import CannotGetPortalError
 from zope.globalrequest import getRequest
 from zope.interface.interfaces import ComponentLookupError
 
+import ipaddress
 import json
 import os
 import re
@@ -16,6 +17,17 @@ AUDIT_LINE = re.compile(
     r"(?P<time>\S+ \S+) - (?P<level>[A-Z]+) - "
     r"(?:user=(?P<user>.*?) ip=(?P<ip>.*?) action=(?P<action>.*?)(?: (?=\w+=)|$))?"
     r"(?P<details>.*)"
+)
+
+# details that hold a user name or login name; personal data
+PERSONAL_DETAILS = ("principal", "user", "login")
+HIDDEN = "[hidden]"
+
+# a personal detail in the text format; a login name is user input that can
+# contain " name=", and it is always the last detail, so it runs to the end
+PERSONAL_DETAIL = re.compile(
+    r"(?:(?<= )|^)(?P<name>principal|user)=.*?(?= \w+=|$)"
+    r"|(?:(?<= )|^)(?P<login>login)=.*$"
 )
 
 
@@ -112,10 +124,48 @@ def _detail_text(value):
     return str(value)
 
 
-def parse_audit_log_line(line):
+def shorten_ip(ip):
+    """Return the network of an IP address instead of the address itself:
+    the last two parts of an IPv4 address and all but the first 48 bits of an
+    IPv6 address are zeroed. The subnet is hidden too, because in an internal
+    network it can point to a department.
+
+    A list of addresses, as in ``X-Forwarded-For``, is shortened address by
+    address. A value that is not an IP address is hidden.
+    """
+    if ip in ("", "-", "None"):
+        return ip
+    shortened = []
+    for part in ip.split(","):
+        try:
+            address = ipaddress.ip_address(part.strip())
+        except ValueError:
+            shortened.append(HIDDEN)
+            continue
+        prefix = 16 if address.version == 4 else 48
+        network = ipaddress.ip_network(f"{address}/{prefix}", strict=False)
+        shortened.append(str(network.network_address))
+    return ", ".join(shortened)
+
+
+def _hide_user(user):
+    """Hide a user name, but keep "-" for anonymous users and scripts."""
+    return user if user in ("", "-") else HIDDEN
+
+
+def _hide_text_details(details):
+    return PERSONAL_DETAIL.sub(
+        lambda m: (m.group("name") or m.group("login")) + "=" + HIDDEN, details
+    )
+
+
+def parse_audit_log_line(line, anonymize=False):
     """Return the columns of a line in the audit log, in text or JSON format.
 
     A line that is not an audit event is returned as details only.
+
+    With ``anonymize``, user names are hidden, also in the details, and IP
+    addresses are shortened, for people who may not see personal data.
     """
     columns = dict.fromkeys(("time", "level", "user", "ip", "action", "details"), "")
     if line.startswith("{"):
@@ -124,6 +174,10 @@ def parse_audit_log_line(line):
         except ValueError:
             entry = {"message": line}
         details = entry.get("details") or {}
+        if anonymize:
+            details = {
+                k: HIDDEN if k in PERSONAL_DETAILS else v for k, v in details.items()
+            }
         columns.update(
             time=entry.get("timestamp", ""),
             level=entry.get("level", ""),
@@ -133,10 +187,20 @@ def parse_audit_log_line(line):
             details=entry.get("message")
             or " ".join(f"{k}={_detail_text(v)}" for k, v in details.items()),
         )
-        return columns
-    match = AUDIT_LINE.fullmatch(line)
-    if match is None:
-        columns["details"] = line
     else:
-        columns.update(match.groupdict(default=""))
+        match = AUDIT_LINE.fullmatch(line)
+        if match is None:
+            columns["details"] = line
+        else:
+            columns.update(match.groupdict(default=""))
+    if anonymize:
+        columns["user"] = _hide_user(columns["user"])
+        columns["ip"] = shorten_ip(columns["ip"])
+        if columns["action"]:  # not for lines that are no audit events
+            columns["details"] = _hide_text_details(columns["details"])
     return columns
+
+
+def event_text(event):
+    """Return the columns of a parsed event as one text, to search in."""
+    return " ".join(event.values())

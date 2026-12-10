@@ -24,6 +24,13 @@
       title="collective.fingerpointing: View Audit Log"
       />
 
+  <!-- See user names and full IP addresses in the audit log view;
+       without it, they are hidden and shortened. -->
+  <permission
+      id="collective.fingerpointing.viewpersonaldata"
+      title="collective.fingerpointing: View Personal Data"
+      />
+
   <include package=".browser" />
   <include package=".subscribers" />
 

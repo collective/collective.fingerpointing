@@ -261,7 +261,10 @@ class LogInfo:
         request = getRequest()
         if request is not None:
             entry["method"] = request.get("REQUEST_METHOD")
-            entry["url"] = request.get("ACTUAL_URL")
+            url = request.get("ACTUAL_URL")
+            # the password reset form has the reset token in its URL
+            if url and "/passwordreset/" not in url:
+                entry["url"] = url
         entry["details"] = {name: json_value(value) for name, value in details}
         self._log(level, message, extra={"audit": entry})
 

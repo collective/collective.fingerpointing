@@ -140,6 +140,33 @@ class PasSubscribersTestCase(unittest.TestCase, UninstallMixin):
         # never log the password
         self.assertNotIn("S3cret", str(log))
 
+    def test_password_reset_request(self):
+        api.user.create(username="bob", email="bob@example.org")
+        reset_tool = api.portal.get_tool("portal_password_reset")
+        with LogCapture("collective.fingerpointing", level=INFO) as log:
+            reset = reset_tool.requestReset("bob")
+            log.check(
+                (
+                    "collective.fingerpointing",
+                    "INFO",
+                    "user=test_user_1_ ip=None action=password reset request principal=bob",
+                ),  # noqa: E501
+            )
+        # never log the reset token
+        self.assertNotIn(reset["randomstring"], str(log))
+
+    def test_password_reset_request_unknown_user(self):
+        reset_tool = api.portal.get_tool("portal_password_reset")
+        with LogCapture("collective.fingerpointing", level=INFO) as log:
+            self.assertIsNone(reset_tool.requestReset("nobody"))
+        self.assertEqual(log.records, [])
+
+    def test_password_reset_request_still_protected(self):
+        from Products.CMFPlone.PasswordResetTool import PasswordResetTool
+
+        roles = PasswordResetTool.requestReset__roles__
+        self.assertEqual(roles.__name__, "Manage portal")
+
     def test_properties_change(self):
         user = api.user.create(username="bob", email="bob@example.org")
         with LogCapture("collective.fingerpointing", level=INFO) as log:

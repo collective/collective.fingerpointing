@@ -246,3 +246,58 @@ class To6TestCase(BaseUpgradeTestCase):
         settings = registry.forInterface(IFingerPointingSettings)
         self.assertTrue(hasattr(settings, "audit_roles"))
         self.assertEqual(settings.audit_roles, True)
+
+
+class To7TestCase(BaseUpgradeTestCase):
+
+    from_ = "6"
+    to_ = "7"
+    setup_permission = "collective.fingerpointing: Setup"
+    title = "Take the Setup permission away from Site Administrator"
+
+    def _roles(self):
+        roles = self.portal.rolesOfPermission(self.setup_permission)
+        return [r["name"] for r in roles if r["selected"]]
+
+    def test_registered_steps(self):
+        steps = len(self.setup.listUpgrades(self.profile_id)[0])
+        self.assertEqual(steps, 2)
+
+    def test_add_site_administrators_see_personal_data(self):
+        title = "Add new field site_administrators_see_personal_data to configlet"
+        step = self._get_upgrade_step_by_title(title)
+        self.assertIsNotNone(step)
+
+        from collective.fingerpointing.interfaces import IFingerPointingSettings
+        from plone.registry.interfaces import IRegistry
+        from zope.component import getUtility
+
+        registry = getUtility(IRegistry)
+        name = "site_administrators_see_personal_data"
+        del registry.records[IFingerPointingSettings.__identifier__ + "." + name]
+        with self.assertRaises(KeyError):
+            registry.forInterface(IFingerPointingSettings)
+
+        self._do_upgrade(step)
+        settings = registry.forInterface(IFingerPointingSettings)
+        self.assertFalse(getattr(settings, name))
+
+    def test_remove_setup_from_site_administrator(self):
+        step = self._get_upgrade_step_by_title(self.title)
+        self.assertIsNotNone(step)
+
+        # simulate state on previous version, plus a role of the site's own
+        roles = ["Manager", "Reviewer", "Site Administrator"]
+        self.portal.manage_permission(self.setup_permission, roles, acquire=False)
+
+        self._do_upgrade(step)
+        self.assertEqual(self._roles(), ["Manager", "Reviewer"])
+        self.assertFalse(self.portal.acquiredRolesAreUsedBy(self.setup_permission))
+
+    def test_site_administrator_already_removed(self):
+        step = self._get_upgrade_step_by_title(self.title)
+        self.portal.manage_permission(self.setup_permission, ["Manager"], acquire=True)
+
+        self._do_upgrade(step)
+        self.assertEqual(self._roles(), ["Manager"])
+        self.assertTrue(self.portal.acquiredRolesAreUsedBy(self.setup_permission))

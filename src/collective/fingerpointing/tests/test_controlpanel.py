@@ -37,6 +37,7 @@ class ControlPanelTestCase(unittest.TestCase, UninstallMixin):
             "audit_profile_imports",
             "audit_registry",
             "audit_iterate",
+            "site_administrators_see_personal_data",
         ):
             self.assertIn("form.widgets." + name, html)
 
@@ -96,6 +97,9 @@ class RegistryTestCase(unittest.TestCase, UninstallMixin):
         self.assertTrue(hasattr(self.settings, "audit_iterate"))
         self.assertEqual(self.settings.audit_iterate, True)
 
+    def test_site_administrators_see_personal_data_record_in_registry(self):
+        self.assertFalse(self.settings.site_administrators_see_personal_data)
+
     def test_records_removed_on_uninstall(self):
         self.uninstall()
 
@@ -107,6 +111,8 @@ class RegistryTestCase(unittest.TestCase, UninstallMixin):
             IFingerPointingSettings.__identifier__ + ".audit_profile_imports",
             IFingerPointingSettings.__identifier__ + ".audit_registry",
             IFingerPointingSettings.__identifier__ + ".audit_iterate",
+            IFingerPointingSettings.__identifier__
+            + ".site_administrators_see_personal_data",
         ]
         for r in records:
             self.assertNotIn(r, self.registry)

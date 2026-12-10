@@ -14,6 +14,12 @@
       handler=".pas_logger"
       />
 
+  <!-- fired by this package, see patches.py -->
+  <subscriber
+      for="collective.fingerpointing.interfaces.IPasswordResetRequestedEvent"
+      handler=".pas_logger"
+      />
+
   <subscriber
       for="Products.PluggableAuthService.interfaces.events.IPrincipalCreatedEvent"
       handler=".pas_logger"

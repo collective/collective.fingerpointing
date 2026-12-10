@@ -1,7 +1,10 @@
+#--- PLEASE EDIT THE LINES BELOW CORRECTLY ---
+#SOME DESCRIPTIVE TITLE.
+#FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
-"POT-Creation-Date: 2026-12-07 15:28+0000\n"
+"POT-Creation-Date: 2026-12-10 18:36+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI +ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -12,10 +15,14 @@ msgstr ""
 "Language-Code: en\n"
 "Language-Name: English\n"
 "Preferred-Encodings: utf-8 latin1\n"
-"Domain: DOMAIN\n"
+"Domain: collective.fingerpointing\n"
 
-#: collective/fingerpointing/browser/logview.pt:99
+#: collective/fingerpointing/browser/logview.pt:107
 msgid "Action"
+msgstr ""
+
+#: collective/fingerpointing/interfaces.py:79
+msgid "Allow Site Administrators to see IP addresses and user names?"
 msgstr ""
 
 #: collective/fingerpointing/interfaces.py:16
@@ -50,7 +57,7 @@ msgstr ""
 msgid "Audit Workflow Transitions?"
 msgstr ""
 
-#: collective/fingerpointing/browser/logview.pt:102
+#: collective/fingerpointing/browser/logview.pt:110
 msgid "Details"
 msgstr ""
 
@@ -64,7 +71,7 @@ msgstr ""
 msgid "Finger Pointing"
 msgstr ""
 
-#: collective/fingerpointing/browser/logview.pt:96
+#: collective/fingerpointing/browser/logview.pt:104
 msgid "IP address"
 msgstr ""
 
@@ -72,11 +79,15 @@ msgstr ""
 msgid "If plone.app.iterate is installed, log events like content editing checkouts and checkins."
 msgstr ""
 
+#: collective/fingerpointing/interfaces.py:80
+msgid "In the audit log view, Site Administrators see user names hidden and IP addresses shortened, because they are personal data. Switch this on if your Site Administrators need them in full."
+msgstr ""
+
 #: collective/fingerpointing/profiles.zcml:16
 msgid "Keep track of different events and write them down to an audit log."
 msgstr ""
 
-#: collective/fingerpointing/browser/logview.pt:90
+#: collective/fingerpointing/browser/logview.pt:98
 msgid "Level"
 msgstr ""
 
@@ -104,11 +115,11 @@ msgstr ""
 msgid "Log workflow transitions like object publishing."
 msgstr ""
 
-#: collective/fingerpointing/browser/logview.pt:131
+#: collective/fingerpointing/browser/logview.pt:139
 msgid "No audit log file specified; audit log view is disabled."
 msgstr ""
 
-#: collective/fingerpointing/browser/logview.pt:123
+#: collective/fingerpointing/browser/logview.pt:131
 msgid "No events found."
 msgstr ""
 
@@ -120,7 +131,7 @@ msgstr ""
 msgid "Size"
 msgstr ""
 
-#: collective/fingerpointing/browser/logview.pt:87
+#: collective/fingerpointing/browser/logview.pt:95
 msgid "Time"
 msgstr ""
 
@@ -128,15 +139,19 @@ msgstr ""
 msgid "Uninstall collective.fingerpointing."
 msgstr ""
 
-#: collective/fingerpointing/browser/logview.pt:93
+#: collective/fingerpointing/browser/logview.pt:101
 msgid "User"
+msgstr ""
+
+#: collective/fingerpointing/browser/logview.pt:78
+msgid "User names are hidden and IP addresses are shortened, because they are personal data."
 msgstr ""
 
 #: collective/fingerpointing/profiles/default/actions.xml
 msgid "View Audit Log"
 msgstr ""
 
-#: collective/fingerpointing/browser/logview.pt:69
+#: collective/fingerpointing/browser/logview.pt:70
 msgid "clear"
 msgstr ""
 
@@ -144,6 +159,6 @@ msgstr ""
 msgid "collective.fingerpointing: uninstall"
 msgstr ""
 
-#: collective/fingerpointing/browser/logview.pt:64
+#: collective/fingerpointing/browser/logview.pt:65
 msgid "filter"
 msgstr ""
