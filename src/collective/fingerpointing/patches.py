@@ -10,12 +10,17 @@
   endpoint both use the methods of the sharing view. Both fire
   ``LocalrolesModifiedEvent`` afterwards, but that does not tell what has
   changed.
+
+Also fire an event for password reset requests: the Classic UI form, the
+``@users`` REST API endpoint and the mail to new users all ask
+``portal_password_reset`` for a reset link, which notifies nothing.
 """
 
 from collective.fingerpointing.events import (  # noqa: E501
     LocalRolesInheritanceModifiedEvent,
 )
 from collective.fingerpointing.events import LocalRolesModifiedEvent
+from collective.fingerpointing.events import PasswordResetRequestedEvent
 from collective.fingerpointing.events import PrincipalRolesModifiedEvent
 from contextlib import contextmanager
 from functools import wraps
@@ -184,7 +189,30 @@ def patch_sharing_view():
     setattr(SharingView, PATCHED, True)
 
 
+def patch_password_reset_tool():
+    from Products.CMFPlone.PasswordResetTool import PasswordResetTool
+
+    if getattr(PasswordResetTool, PATCHED, False):
+        return
+
+    original_request_reset = PasswordResetTool.requestReset
+
+    @wraps(original_request_reset)
+    def requestReset(self, userid):
+        reset = original_request_reset(self, userid)
+        if reset is not None:  # None: no such user
+            notify(PasswordResetRequestedEvent(userid))
+        return reset
+
+    PasswordResetTool.requestReset = requestReset
+    setattr(PasswordResetTool, PATCHED, True)
+
+
 def apply():
     patch_role_manager()
     patch_sharing_view()
-    logger.debug("Patched role manager and sharing view to audit role changes")
+    patch_password_reset_tool()
+    logger.debug(
+        "Patched role manager, sharing view and password reset tool "
+        "to audit role changes and password reset requests"
+    )

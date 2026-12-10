@@ -84,7 +84,7 @@ These are the points that concern a website:
     * - \(c) access to systems and applications
       - Logins and logouts. Viewing pages is not logged: use the access log of your web server for that
     * - \(d) authentication-related events
-      - Logins, logouts, failed logins and password changes
+      - Logins, logouts, failed logins, password changes and password reset requests
     * - \(e) activities performed by administrative accounts
       - The same events as for any other user, with the user id of the administrator
     * - \(f) changes to critical configuration
@@ -294,7 +294,9 @@ Audit Authentication Service
     - ``create``: user or group created
     - ``remove``: user or group removed
     - ``add to group``, ``remove from group``: user added to or removed from a group
-    - ``password change``: password changed or reset
+    - ``password change``: a new password was set: in the personal preferences, by an administrator, or with a password reset link
+    - ``password reset request``: a password reset link was requested, through the Classic UI form, the ``@users`` endpoint (Volto) or the mail to a new user; the password has not changed yet.
+      The JSON format leaves out the URL of the password reset form, because it contains the reset token.
     - ``properties change``: user properties changed, like the email address
 Audit Role Assignments
     - ``roles change``: global roles of a user or group changed

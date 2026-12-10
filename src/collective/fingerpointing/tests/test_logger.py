@@ -149,6 +149,15 @@ class LoggerTestCase(unittest.TestCase):
             },
         )
 
+    def test_json_format_without_password_reset_url(self):
+        # the URL of the password reset form contains the reset token
+        self.configure(audit_log=self.logfile, audit_log_format="json")
+        self.request["ACTUAL_URL"] = "http://nohost/plone/passwordreset/0123abcd"
+        log_info.audit("-", "10.0.0.1", "password change", [("principal", "bob")])
+        entry = json.loads(self.read_logfile()[-1])
+        self.assertNotIn("url", entry)
+        self.assertNotIn("0123abcd", self.read_logfile()[-1])
+
     def test_json_format_objects_and_lists(self):
         self.configure(audit_log=self.logfile, audit_log_format="json")
         with api.env.adopt_roles(["Manager"]):

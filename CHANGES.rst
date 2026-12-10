@@ -25,6 +25,11 @@ Breaking changes:
 
 New features:
 
+- Log password reset requests, through the Classic UI form, the ``@users`` endpoint or the mail to a new user.
+  The JSON format leaves out the URL of the password reset form, because it contains the reset token.
+  Fixes `#126 <https://github.com/collective/collective.fingerpointing/issues/126>`_.
+  [jladage]
+
 - Add support for Python 3.15.
   [jladage]
 

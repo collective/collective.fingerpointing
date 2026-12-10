@@ -87,6 +87,16 @@ class IFingerPointingSettings(Interface):
     )
 
 
+class IPasswordResetRequestedEvent(Interface):
+    """A password reset was requested for a user, and a link to reset the
+    password was made, for instance to be mailed.
+
+    Plone does not notify this itself; it is fired by this package.
+    """
+
+    principal_id = Attribute("Id of the user")
+
+
 class IPrincipalRolesModifiedEvent(Interface):
     """The global roles of a user or group have been changed.
 
